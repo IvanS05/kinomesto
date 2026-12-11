@@ -140,7 +140,7 @@ export default function AfishaPage() {
             key={d.value}
             className="chip"
             aria-pressed={day === d.value}
-            disabled={overview && !overview.days.has(d.value)}
+            data-empty={Boolean(overview) && !overview.days.has(d.value)}
             title={overview && !overview.days.has(d.value) ? 'В этот день сеансов нет' : undefined}
             onClick={() => updateParams({ date: d.value })}
           >
@@ -192,7 +192,12 @@ export default function AfishaPage() {
       {error && <p className="form-error">{error}</p>}
       {!sessions && !error && <Loader />}
       {sessions && sessions.length === 0 && (
-        <Empty title="Сеансы не найдены">Измените условия поиска или выберите другой день.</Empty>
+        <EmptyResult
+          day={day}
+          dayHasSessions={Boolean(day) && overview.days.has(day)}
+          nearestDay={nearestDay}
+          onShowDay={(value) => updateParams({ date: value })}
+        />
       )}
       {sessions && sessions.length > 0 && (
         <>
@@ -209,6 +214,28 @@ export default function AfishaPage() {
       )}
     </div>
   );
+}
+
+// Пустой результат. Если на выбранный день сеансов нет совсем (а не только по фильтрам),
+// сообщает об этом и предлагает ближайший день, на который сеансы есть.
+function EmptyResult({ day, dayHasSessions, nearestDay, onShowDay }) {
+  if (day && !dayHasSessions) {
+    return (
+      <Empty title={`На ${formatDate(day)} сеансов нет`}>
+        {nearestDay && nearestDay !== day ? (
+          <>
+            Ближайшие сеансы — {formatWeekday(nearestDay)}, {formatDate(nearestDay)}.{' '}
+            <button type="button" className="btn btn--link" onClick={() => onShowDay(nearestDay)}>
+              Показать
+            </button>
+          </>
+        ) : (
+          'Расписание пока не опубликовано.'
+        )}
+      </Empty>
+    );
+  }
+  return <Empty title="Сеансы не найдены">Измените условия поиска или выберите другой день.</Empty>;
 }
 
 // Карточка фильма с кнопками его сеансов.
