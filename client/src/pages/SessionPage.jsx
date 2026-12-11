@@ -2,7 +2,8 @@
 //
 // Щелчок по свободному месту → POST /api/bookings (блокировка на 5 минут).
 // Щелчок по своему месту     → POST /api/bookings/:id/cancel (освобождение).
-// «Подтвердить бронь»        → POST /api/bookings/confirm → билеты с QR-кодами.
+// «Перейти к оплате»         → окно оплаты → «Оплатить» → POST /api/bookings/confirm → билеты с QR-кодами.
+// Кассир оплату принимает в кассе, поэтому у него сразу кнопка «Оплата получена».
 // Изменения мест других покупателей приходят через Socket.IO (хук useSeatMap).
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
@@ -16,6 +17,7 @@ import SelectionPanel from '../components/SelectionPanel.jsx';
 import TicketCard from '../components/TicketCard.jsx';
 import Modal from '../components/Modal.jsx';
 import Poster from '../components/Poster.jsx';
+import PaymentDialog from '../components/PaymentDialog.jsx';
 import { Loader } from '../components/Ui.jsx';
 import { formatDate, formatPrice, formatTime, formatWeekday } from '../format.js';
 
@@ -33,6 +35,7 @@ export default function SessionPage() {
   const [customerName, setCustomerName] = useState('');
   const [customerNameError, setCustomerNameError] = useState('');
   const [tickets, setTickets] = useState(null);
+  const [paying, setPaying] = useState(false); // открыто окно оплаты
 
   const session = data?.session;
   const mySeats = useMemo(
@@ -48,6 +51,7 @@ export default function SessionPage() {
   const expired = secondsLeft !== null && secondsLeft <= 0;
   useEffect(() => {
     if (expired) {
+      setPaying(false);
       toast.info('Время удержания мест истекло. Выберите места заново');
       reload();
     }
@@ -77,6 +81,12 @@ export default function SessionPage() {
     }
   }
 
+  // Клиент сначала видит окно оплаты, кассир подтверждает оплату сразу.
+  function handleCheckout() {
+    if (staff) handleConfirm();
+    else setPaying(true);
+  }
+
   async function handleConfirm() {
     if (staff && customerName.trim().length < 2) {
       setCustomerNameError('Укажите имя посетителя');
@@ -90,11 +100,13 @@ export default function SessionPage() {
         customerName: staff ? customerName.trim() : undefined,
       });
       result.tickets.forEach((t) => updateSeat(t.seatId, { status: 'sold' }));
+      setPaying(false);
       setTickets(result.tickets);
       setCustomerName('');
     } catch (err) {
       if (err.fields?.customerName) setCustomerNameError(err.fields.customerName);
       toast.error(err.message);
+      setPaying(false);
       reload();
     } finally {
       setConfirming(false);
@@ -112,7 +124,7 @@ export default function SessionPage() {
     return (
       <div className="container page">
         <h1 className="page-title">Сеанс не найден</h1>
-        <p className="page-lead" style={{ marginBottom: 24 }}>{error}</p>
+        <p className="page-lead" style={{ marginBottom: 24 }}>Возможно, сеанс удалён или ссылка содержит ошибку.</p>
         <Link to="/" className="btn">На афишу</Link>
       </div>
     );
@@ -163,13 +175,24 @@ export default function SessionPage() {
           onCustomerNameChange={setCustomerName}
           customerNameError={customerNameError}
           pending={confirming}
-          onConfirm={handleConfirm}
+          onConfirm={handleCheckout}
           onCancelAll={handleCancelAll}
         />
       </div>
 
+      {paying && mySeats.length > 0 && (
+        <PaymentDialog
+          session={session}
+          seats={mySeats}
+          secondsLeft={secondsLeft}
+          pending={confirming}
+          onPay={handleConfirm}
+          onClose={() => setPaying(false)}
+        />
+      )}
+
       {tickets && (
-        <Modal title={staff ? 'Билеты оформлены' : 'Бронь подтверждена'} onClose={() => setTickets(null)} wide>
+        <Modal title={staff ? 'Билеты оформлены' : 'Оплата прошла'} onClose={() => setTickets(null)} wide>
           <p className="no-print" style={{ marginBottom: 20 }}>
             {staff
               ? 'Распечатайте билеты и передайте их посетителю.'

@@ -41,6 +41,9 @@ export default function LoginPage() {
     <div className="auth container">
       <form className="auth__card" onSubmit={handleSubmit} noValidate>
         <h1 className="page-title">Вход</h1>
+        {searchParams.get('next')?.startsWith('/sessions/') && (
+          <p className="muted" style={{ marginTop: -12, marginBottom: 24 }}>Войдите или зарегистрируйтесь, чтобы выбрать места. После входа вы вернётесь к сеансу.</p>
+        )}
         {message && <p className="form-error" role="alert">{message}</p>}
 
         <Field label="Адрес электронной почты" error={errors.email}>

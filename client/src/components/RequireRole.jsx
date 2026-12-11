@@ -1,7 +1,7 @@
 // Ограничение доступа к странице: только вошедшим пользователям с одной из ролей.
 // Гостя отправляет на страницу входа, после входа он вернётся обратно.
 // Это удобство интерфейса, а не защита: права всё равно проверяет сервер при каждом запросе.
-import { Navigate, useLocation } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
 import { useAuth } from '../context/AuthContext.jsx';
 import { Loader } from './Ui.jsx';
 
@@ -18,7 +18,8 @@ export default function RequireRole({ roles, children }) {
     return (
       <div className="container page">
         <h1 className="page-title">Недостаточно прав</h1>
-        <p className="muted">Эта страница недоступна для вашей роли.</p>
+        <p className="page-lead" style={{ marginBottom: 24 }}>Эта страница недоступна для вашей роли.</p>
+        <Link to="/" className="btn">На афишу</Link>
       </div>
     );
   }

@@ -542,13 +542,33 @@ select {
   flex: 1 1 260px;
 }
 
-.filters__sort {
+/* Быстрый выбор дня на афише */
+.days {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+  margin-bottom: 4px;
 }
 
-.filters__sort select {
-  width: auto;
+.chip {
+  padding: 9px 14px;
+  border: var(--line);
+  background: var(--white);
+  color: var(--black);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: var(--g-50);
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--black);
+  color: var(--white);
 }
 
 .day {
@@ -613,6 +633,15 @@ select {
   display: flex;
   flex-direction: column;
   min-width: 0;
+}
+
+.session-card__date {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--g-600);
+  margin-bottom: 6px;
 }
 
 .session-card__time {
@@ -1268,6 +1297,26 @@ select {
   color: var(--g-400);
 }
 
+/* Окно оплаты */
+.payment {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.payment__movie {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 20px;
+}
+
+.payment__note {
+  font-size: 13px;
+  color: var(--g-600);
+  border-left: 3px solid var(--black);
+  padding-left: 12px;
+}
+
 /* ---------- Модальное окно ---------- */
 
 .modal {
@@ -1501,10 +1550,16 @@ select {
     padding-top: 28px;
   }
 
+  .days {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    scrollbar-width: none;
+  }
+
   .filters > input,
-  .filters > select,
-  .filters__sort,
-  .filters__sort select {
+  .filters > select {
     flex: 1 1 100%;
     width: 100%;
   }

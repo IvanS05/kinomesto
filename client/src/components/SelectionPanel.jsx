@@ -62,7 +62,7 @@ export default function SelectionPanel({
 
           <div className="panel__actions">
             <button type="button" className="btn btn--block" onClick={onConfirm} disabled={pending}>
-              {pending ? 'Подтверждение…' : staff ? 'Оплата получена' : 'Подтвердить бронь'}
+              {pending ? 'Оформление…' : staff ? 'Оплата получена' : 'Перейти к оплате'}
             </button>
             <button type="button" className="btn btn--ghost btn--block" onClick={onCancelAll} disabled={pending}>
               Отменить выбор
