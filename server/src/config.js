@@ -14,6 +14,7 @@ export const config = {
   databaseUrl: process.env.DATABASE_URL,
   jwtSecret: process.env.JWT_SECRET,
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  timeZone: 'Europe/Minsk', // часовой пояс кинотеатра: по нему фильтруются сеансы по дате
 };
 
 // Правила предметной области (раздел 2.2 пояснительной записки).

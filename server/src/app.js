@@ -3,6 +3,10 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import { HttpError, errorHandler } from './errors.js';
 import authRoutes from './routes/auth.js';
+import movieRoutes from './routes/movies.js';
+import hallRoutes from './routes/halls.js';
+import sessionRoutes from './routes/sessions.js';
+import userRoutes from './routes/users.js';
 
 export function createApp() {
   const app = express();
@@ -15,6 +19,10 @@ export function createApp() {
   });
 
   app.use('/api/auth', authRoutes);
+  app.use('/api/movies', movieRoutes);
+  app.use('/api/halls', hallRoutes);
+  app.use('/api/sessions', sessionRoutes);
+  app.use('/api/users', userRoutes);
 
   // Запрос к несуществующему маршруту программного интерфейса.
   app.use('/api', () => {
