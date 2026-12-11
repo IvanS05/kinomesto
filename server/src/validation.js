@@ -116,6 +116,8 @@ export const sessionFiltersSchema = z.object({
   q: optionalParam(text().max(100)),
   genre: optionalParam(z.enum(GENRES, { error: 'Неизвестный жанр' })),
   date: optionalParam(z.iso.date({ error: 'Дата в формате ГГГГ-ММ-ДД' })),
+  // Параметры строки запроса — строки, поэтому номер зала приводится к числу.
+  hallId: optionalParam(z.coerce.number({ error: 'Неизвестный зал' }).int('Неизвестный зал').positive('Неизвестный зал')),
   sort: z.enum(['starts_at', 'price']).catch('starts_at'),
   order: z.enum(['asc', 'desc']).catch('asc'),
 });

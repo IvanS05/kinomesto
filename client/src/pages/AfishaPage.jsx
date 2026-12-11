@@ -2,14 +2,9 @@
 // Параметры поиска хранятся в адресной строке, поэтому их сохраняют кнопка «Назад» и ссылка на страницу.
 //
 // Данные — список сеансов GET /api/sessions (каждый сеанс содержит свой фильм).
-// Поиск по названию, фильтры по дню и жанру и сортировку выполняет сервер,
-// а страница лишь группирует полученные сеансы по фильмам.
-//
-// Порядок фильмов — порядок их первого сеанса в ответе сервера:
-//   «Сначала ближайшие» (starts_at asc) — первым идёт фильм с самым ранним сеансом;
-//   «Сначала дешёвые»   (price asc)     — фильм с самым дешёвым сеансом;
-//   «Сначала дорогие»   (price desc)    — фильм с самым дорогим сеансом.
-// Внутри карточки сеансы всегда идут по времени.
+// Поиск по названию и фильтры по дню, жанру и залу выполняет сервер; сеансы приходят
+// отсортированными по времени начала, а страница группирует их по фильмам.
+// Первым идёт фильм с самым ранним сеансом.
 //
 // День: без параметра date показывается ближайший день, на который есть сеансы;
 // date=all — все дни (тогда сеансы в карточке разбиты по дням).
@@ -19,12 +14,6 @@ import { api, toQuery } from '../api.js';
 import Poster from '../components/Poster.jsx';
 import { Empty, Loader } from '../components/Ui.jsx';
 import { formatDate, formatPrice, formatTime, formatWeekday, isoDate, plural } from '../format.js';
-
-const SORT_OPTIONS = [
-  { value: 'starts_at:asc', label: 'Сначала ближайшие' },
-  { value: 'price:asc', label: 'Сначала дешёвые' },
-  { value: 'price:desc', label: 'Сначала дорогие' },
-];
 
 const DAY = 24 * 60 * 60 * 1000;
 const ALL_DAYS = 'all';
@@ -52,11 +41,11 @@ function groupBy(list, getKey) {
 export default function AfishaPage() {
   const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState(params.get('q') || ''); // текст в поле поиска до применения
-  const [overview, setOverview] = useState(null); // все предстоящие сеансы: дни и жанры для фильтров
+  const [overview, setOverview] = useState(null); // все предстоящие сеансы: дни, жанры и залы для фильтров
   const [sessions, setSessions] = useState(null);
   const [error, setError] = useState('');
 
-  // Дни, на которые есть сеансы, и жанры фильмов, которые идут в прокате.
+  // Дни, на которые есть сеансы, жанры фильмов, которые идут в прокате, и залы с сеансами.
   useEffect(() => {
     api
       .get('/api/sessions')
@@ -64,6 +53,9 @@ export default function AfishaPage() {
         setOverview({
           days: new Set(data.items.map((s) => isoDate(s.startsAt))),
           genres: [...new Set(data.items.map((s) => s.movie.genre))].sort(),
+          halls: groupBy(data.items, (s) => s.hall.id)
+            .map(({ items }) => items[0].hall)
+            .sort((a, b) => a.name.localeCompare(b.name, 'ru')),
         }),
       )
       .catch((err) => setError(err.message));
@@ -75,8 +67,7 @@ export default function AfishaPage() {
   const filters = {
     q: params.get('q') || '',
     genre: params.get('genre') || '',
-    sort: params.get('sort') || 'starts_at',
-    order: params.get('order') || 'asc',
+    hallId: params.get('hall') || '',
   };
 
   // Изменение параметров в адресной строке; пустое значение убирает параметр.
@@ -124,7 +115,7 @@ export default function AfishaPage() {
   }, [queryString, overview]);
 
   const movies = sessions ? groupBy(sessions, (s) => s.movie.id) : [];
-  const hasFilters = filters.q || filters.genre || dateParam || filters.sort !== 'starts_at';
+  const hasFilters = filters.q || filters.genre || filters.hallId || dateParam;
 
   return (
     <div className="container page">
@@ -165,16 +156,11 @@ export default function AfishaPage() {
             <option key={g} value={g}>{g[0].toUpperCase() + g.slice(1)}</option>
           ))}
         </select>
-        <select
-          aria-label="Сортировка"
-          value={`${filters.sort}:${filters.order}`}
-          onChange={(e) => {
-            const [sort, order] = e.target.value.split(':');
-            // Сортировка по времени — значение по умолчанию, в адресе её не храним.
-            updateParams(sort === 'starts_at' ? { sort: '', order: '' } : { sort, order });
-          }}
-        >
-          {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        <select aria-label="Зал" value={filters.hallId} onChange={(e) => updateParams({ hall: e.target.value })}>
+          <option value="">Все залы</option>
+          {overview?.halls.map((h) => (
+            <option key={h.id} value={h.id}>{h.name}</option>
+          ))}
         </select>
         {hasFilters && (
           <button

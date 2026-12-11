@@ -43,8 +43,8 @@ const SESSION_FROM = `
 const SORT_COLUMNS = { starts_at: 's.starts_at', price: 's.price' };
 
 // Список сеансов, которые ещё не начались.
-// filters: { q, genre, date, sort, order } — уже проверены схемой sessionFiltersSchema.
-export async function listSessions({ q, genre, date, sort, order }) {
+// filters: { q, genre, date, hallId, sort, order } — уже проверены схемой sessionFiltersSchema.
+export async function listSessions({ q, genre, date, hallId, sort, order }) {
   const orderBy = `${SORT_COLUMNS[sort]} ${order === 'desc' ? 'DESC' : 'ASC'}, s.starts_at, s.id`;
   const { rows } = await query(
     `SELECT ${SESSION_FIELDS} ${SESSION_FROM}
@@ -52,8 +52,9 @@ export async function listSessions({ q, genre, date, sort, order }) {
        AND ($1::text IS NULL OR m.title ILIKE $1)
        AND ($2::text IS NULL OR m.genre = $2)
        AND ($3::date IS NULL OR (s.starts_at AT TIME ZONE $4::text)::date = $3)
+       AND ($5::int IS NULL OR s.hall_id = $5)
      ORDER BY ${orderBy}`,
-    [q ? containsPattern(q) : null, genre ?? null, date ?? null, config.timeZone],
+    [q ? containsPattern(q) : null, genre ?? null, date ?? null, config.timeZone, hallId ?? null],
   );
   return rows;
 }
