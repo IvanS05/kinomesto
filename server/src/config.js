@@ -32,3 +32,6 @@ export const rules = {
 if (!config.databaseUrl) {
   throw new Error('Не задана переменная окружения DATABASE_URL (см. .env.example)');
 }
+if (!config.jwtSecret) {
+  throw new Error('Не задана переменная окружения JWT_SECRET (см. .env.example)');
+}
