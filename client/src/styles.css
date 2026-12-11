@@ -623,6 +623,13 @@ select {
   margin-top: 16px;
 }
 
+/* «Все дни»: блоки дней в несколько колонок, на узком экране — в одну */
+.showtimes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  column-gap: 24px;
+}
+
 .showtimes__day {
   margin-bottom: 8px;
   font-size: 12px;

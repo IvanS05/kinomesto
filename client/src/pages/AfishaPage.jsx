@@ -250,18 +250,21 @@ function MovieCard({ sessions, splitByDay }) {
         <h2 className="movie-card__title">{movie.title}</h2>
         {movie.description && <p className="movie-card__desc">{movie.description}</p>}
 
-        {days.map(({ key, items }) => (
-          <div className="showtimes" key={key}>
-            {splitByDay && (
-              <div className="showtimes__day">
-                {formatWeekday(items[0].startsAt)}, {formatDate(items[0].startsAt)}
+        {/* При «Все дни» блоки дней выстраиваются в колонки по ширине карточки */}
+        <div className={splitByDay ? 'showtimes-grid' : undefined}>
+          {days.map(({ key, items }) => (
+            <div className="showtimes" key={key}>
+              {splitByDay && (
+                <div className="showtimes__day">
+                  {formatWeekday(items[0].startsAt)}, {formatDate(items[0].startsAt)}
+                </div>
+              )}
+              <div className="showtimes__list">
+                {items.map((s) => <Showtime key={s.id} session={s} />)}
               </div>
-            )}
-            <div className="showtimes__list">
-              {items.map((s) => <Showtime key={s.id} session={s} />)}
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </article>
   );
