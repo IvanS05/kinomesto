@@ -125,9 +125,11 @@ textarea {
 }
 
 .page-title--xl {
-  font-size: clamp(24px, 8vw, 64px);
+  font-size: clamp(28px, 6vw, 64px);
   text-transform: uppercase;
   letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+  hyphens: auto; /* длинные слова переносятся по правилам русского языка (lang="ru") */
 }
 
 .page-lead {
@@ -1155,6 +1157,7 @@ select {
 
 .table-wrap {
   border-top: var(--line);
+  overflow-x: auto; /* на планшете широкая таблица прокручивается внутри блока, а не вся страница */
 }
 
 .table {
@@ -1183,6 +1186,10 @@ select {
 
 .table tr:hover td {
   background: var(--g-50);
+}
+
+.nowrap {
+  white-space: nowrap;
 }
 
 .table__actions {
@@ -1481,6 +1488,10 @@ select {
 
 /* Телефоны */
 @media (max-width: 640px) {
+  .page-title--xl {
+    font-size: min(36px, 8vw);
+  }
+
   :root {
     --gap: 16px;
     --seat: 26px;

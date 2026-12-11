@@ -139,7 +139,7 @@ export default function BookingsPage() {
                       </div>
                     </td>
                     <td data-label="Место">ряд {b.row}, место {b.seat}</td>
-                    <td data-label="Цена">{formatPrice(b.price)}</td>
+                    <td data-label="Цена" className="nowrap">{formatPrice(b.price)}</td>
                     <td data-label="Статус"><StatusBadge status={b.status} /></td>
                     <td className="table__actions">
                       {lockActive && notStarted && (

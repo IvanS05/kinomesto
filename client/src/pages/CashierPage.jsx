@@ -65,7 +65,7 @@ export default function CashierPage() {
                     {s.movie.title} <span className="muted">· {s.movie.ageRating}</span>
                   </td>
                   <td data-label="Зал">{s.hall.name}</td>
-                  <td data-label="Цена">{formatPrice(s.price)}</td>
+                  <td data-label="Цена" className="nowrap">{formatPrice(s.price)}</td>
                   <td data-label="Свободно">{s.freeSeats}</td>
                   <td className="table__actions">
                     <button type="button" className="btn btn--sm" onClick={() => navigate(`/sessions/${s.id}`)} disabled={s.freeSeats <= 0}>

@@ -80,10 +80,10 @@ export default function SessionsPage() {
               {sessions.map((s) => (
                 <tr key={s.id}>
                   <td data-label="Дата">{formatShortDate(s.startsAt)}</td>
-                  <td data-label="Время" className="table__main">{formatTime(s.startsAt)}–{formatTime(s.endsAt)}</td>
+                  <td data-label="Время" className="table__main nowrap">{formatTime(s.startsAt)}–{formatTime(s.endsAt)}</td>
                   <td data-label="Фильм">{s.movie.title}</td>
                   <td data-label="Зал">{s.hall.name}</td>
-                  <td data-label="Цена">{formatPrice(s.price)}</td>
+                  <td data-label="Цена" className="nowrap">{formatPrice(s.price)}</td>
                   <td data-label="Свободно">{s.freeSeats}</td>
                   <td className="table__actions">
                     <button type="button" className="btn btn--ghost btn--sm" onClick={() => setEditing(s)}>Изменить</button>
