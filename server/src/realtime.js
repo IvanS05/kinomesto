@@ -8,20 +8,34 @@
 //   от сервера к клиентам: seat:locked    { sessionId, seatId, userId, lockedUntil } — место заблокировано
 //                          seat:released  { sessionId, seatId } — место снова свободно
 //                          seat:confirmed { sessionId, seatId } — место продано
+//                          user:updated   { role } — администратор изменил роль пользователя
+//
+// Кроме комнат сеансов, у каждого вошедшего пользователя есть личная комната user:<id>.
+// Пользователь определяется по той же cookie с токеном, что и в запросах REST:
+// браузер отправляет её при подключении сокета. Если cookie нет, соединение
+// работает без личной комнаты (гость видит только состояние мест).
 //
 // Канал используется только для оповещения. Все изменения данных выполняются
 // запросами REST, и событие отправляется уже после того, как изменение сохранено в базе.
 // Поэтому потеря соединения не нарушает данные: при восстановлении страница заново
 // загружает схему зала.
 //
-// Вход в систему для подключения не нужен: события содержат только номера мест
-// и пользователей, без имён и адресов электронной почты.
+// Вход в систему для подключения к комнатам сеансов не нужен: события мест содержат
+// только номера мест и пользователей, без имён и адресов электронной почты.
 import { Server } from 'socket.io';
 import { config } from './config.js';
+import { COOKIE_NAME, userFromToken } from './auth.js';
 
 let io = null; // сервер Socket.IO; null, пока не запущен (например, в части автотестов)
 
 const roomOf = (sessionId) => `session:${sessionId}`;
+const userRoom = (userId) => `user:${userId}`;
+
+// Достать токен из заголовка Cookie вида "a=1; token=...; b=2".
+function tokenFromCookie(header = '') {
+  const pair = header.split(';').map((s) => s.trim()).find((s) => s.startsWith(`${COOKIE_NAME}=`));
+  return pair ? decodeURIComponent(pair.slice(COOKIE_NAME.length + 1)) : null;
+}
 
 // Запуск Socket.IO поверх HTTP-сервера Express (один процесс, один порт).
 export function initRealtime(httpServer) {
@@ -29,7 +43,18 @@ export function initRealtime(httpServer) {
     cors: { origin: config.clientUrl, credentials: true },
   });
 
+  // Перед подключением определить пользователя по cookie (null — гость).
+  // Ошибку не возвращаем: гость тоже может следить за местами.
+  io.use(async (socket, next) => {
+    const token = tokenFromCookie(socket.handshake.headers.cookie);
+    socket.data.user = await userFromToken(token).catch(() => null);
+    next();
+  });
+
   io.on('connection', (socket) => {
+    // Вошедший пользователь попадает в свою личную комнату.
+    if (socket.data.user) socket.join(userRoom(socket.data.user.id));
+
     // ack — необязательная функция ответа клиенту (подтверждение входа в комнату).
     socket.on('session:join', (sessionId, ack) => {
       const id = Number(sessionId);
@@ -86,4 +111,9 @@ export function seatsConfirmed(tickets) {
   for (const t of tickets) {
     emitToSession(t.sessionId, 'seat:confirmed', { seatId: t.seatId });
   }
+}
+
+// Роль пользователя изменена администратором: его открытые вкладки обновят меню и доступ к страницам.
+export function userUpdated(user) {
+  io?.to(userRoom(user.id)).emit('user:updated', { role: user.role });
 }

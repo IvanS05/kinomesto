@@ -4,6 +4,7 @@ import { query, containsPattern } from '../db.js';
 import { HttpError } from '../errors.js';
 import { validate, userFiltersSchema, userRoleSchema, parseId } from '../validation.js';
 import { requireAuth, requireRole } from '../auth.js';
+import { userUpdated } from '../realtime.js';
 
 const router = Router();
 router.use(requireAuth, requireRole('admin')); // все маршруты файла — только для администратора
@@ -37,6 +38,7 @@ router.patch('/:id', validate(userRoleSchema), async (req, res) => {
     [id, req.body.role],
   );
   if (!rows[0]) throw new HttpError(404, 'Пользователь не найден');
+  userUpdated(rows[0]); // оповестить пользователя через Socket.IO
   res.json({ user: rows[0] });
 });
 
