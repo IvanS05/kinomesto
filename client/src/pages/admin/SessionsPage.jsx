@@ -114,7 +114,7 @@ export default function SessionsPage() {
       {deleting && (
         <ConfirmDialog
           title="Удаление сеанса"
-          text={`Удалить сеанс «${deleting.movie.title}» ${formatShortDate(deleting.startsAt)} в ${formatTime(deleting.startsAt)}? Сеанс, на который продавались билеты, удалить нельзя.`}
+          text={`Удалить сеанс «${deleting.movie.title}» ${formatShortDate(deleting.startsAt)} в ${formatTime(deleting.startsAt)}? Сеанс с оплаченными билетами удалить нельзя — сначала отмените их в разделе «Брони».`}
           confirmLabel="Удалить"
           danger
           onConfirm={() => remove(deleting)}
