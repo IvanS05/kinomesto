@@ -99,7 +99,7 @@ export const sessionSchema = z.object({
   movieId: id('Выберите фильм'),
   hallId: id('Выберите зал'),
   // Дата и время в формате ISO 8601 с часовым поясом, например 2026-12-20T18:30:00.000Z.
-  // Проверки «не в прошлом» и «не дальше 60 дней» выполняет services/sessions.js,
+  // Проверки «не в прошлом» и «не дальше недели» выполняет services/sessions.js,
   // так как они зависят от текущего момента.
   startsAt: z.iso.datetime({ offset: true, error: 'Укажите дату и время начала' }),
   price: z

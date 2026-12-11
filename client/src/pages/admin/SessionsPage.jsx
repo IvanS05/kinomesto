@@ -1,5 +1,6 @@
 // Администрирование: расписание сеансов (ФТ-6).
-// Сервер проверяет, что сеанс не в прошлом, не дальше 60 дней и не пересекается
+// Расписание составляется на неделю: день сеанса — с сегодняшнего по (сегодня + 6), как дни на афише.
+// Сервер проверяет, что сеанс не в прошлом, укладывается в эту неделю и не пересекается
 // с другими сеансами зала (с учётом 15 минут на подготовку); ошибки выводятся в форме.
 import { useEffect, useState } from 'react';
 import { api, toQuery } from '../../api.js';
@@ -9,7 +10,10 @@ import { useList } from '../../hooks/useList.js';
 import Modal from '../../components/Modal.jsx';
 import ConfirmDialog from '../../components/ConfirmDialog.jsx';
 import { Empty, Field, Loader } from '../../components/Ui.jsx';
-import { formatPrice, formatShortDate, formatTime, fromLocalInput, toLocalInput } from '../../format.js';
+import { formatPrice, formatShortDate, formatTime, fromLocalInput, isoDate, toLocalInput } from '../../format.js';
+
+const DAY = 24 * 60 * 60 * 1000;
+const SCHEDULE_DAYS = 7; // как rules.scheduleDays на сервере
 
 export default function SessionsPage() {
   const toast = useToast();
@@ -132,6 +136,10 @@ function SessionForm({ session, movies, halls, onClose, onSaved }) {
   // На сеанс уже есть брони: сервер разрешает менять только цену, поэтому остальные поля заблокированы.
   const hasBookings = session.bookedSeats > 0;
 
+  // Допустимый диапазон для поля даты: от текущего момента до конца последнего дня недели.
+  const lastDay = isoDate(new Date(Date.now() + (SCHEDULE_DAYS - 1) * DAY));
+  const [, lastMonth, lastDate] = lastDay.split('-');
+
   async function handleSubmit(e) {
     e.preventDefault();
     const body = {
@@ -170,8 +178,15 @@ function SessionForm({ session, movies, halls, onClose, onSaved }) {
           </select>
         </Field>
         <div className="form-row">
-          <Field label="Дата и время начала" error={errors.startsAt}>
-            <input type="datetime-local" {...form.field('startsAt')} required disabled={hasBookings} />
+          <Field label="Дата и время начала" error={errors.startsAt} hint={`Не позднее ${lastDate}.${lastMonth}`}>
+            <input
+              type="datetime-local"
+              {...form.field('startsAt')}
+              min={toLocalInput(new Date())}
+              max={`${lastDay}T23:59`}
+              required
+              disabled={hasBookings}
+            />
           </Field>
           <Field label="Цена, руб." error={errors.price} hint="От 1 до 100">
             <input type="number" min={1} max={100} step="0.01" {...form.field('price', { number: true })} required />
