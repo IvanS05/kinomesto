@@ -1,0 +1,1621 @@
+/* =========================================================================
+   КиноМесто — стили интерфейса.
+   Монохромная палитра: чёрный, белый и оттенки серого; цвет используется
+   только для сообщений об ошибках. Состояния мест на схеме зала различаются
+   формой обозначения (заливка, штриховка, крест), а не только цветом.
+   ========================================================================= */
+
+:root {
+  --black: #0b0b0b;
+  --white: #ffffff;
+  --g-50: #f7f7f7;
+  --g-100: #efefef;
+  --g-200: #e2e2e2;
+  --g-400: #a6a6a6;
+  --g-600: #6b6b6b;
+  --error: #b3261e;
+
+  --font: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --display: 'Unbounded Variable', 'Inter Variable', system-ui, sans-serif;
+
+  --container: 1200px;
+  --gap: 24px;
+  --radius: 2px;
+  --line: 1px solid var(--black);
+  --line-soft: 1px solid var(--g-200);
+  --seat: 30px; /* размер места на схеме зала; меняется кнопками масштаба */
+}
+
+/* ---------- Базовые элементы ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--black);
+  background: var(--white);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a {
+  color: inherit;
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--black);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--black);
+  color: var(--white);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 var(--gap);
+}
+
+.main {
+  flex: 1;
+}
+
+.page {
+  padding-top: 48px;
+  padding-bottom: 80px;
+}
+
+.muted {
+  color: var(--g-600);
+}
+
+/* ---------- Типографика ---------- */
+
+.page-head {
+  margin-bottom: 32px;
+}
+
+.page-title {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin-bottom: 8px;
+}
+
+.page-title--xl {
+  font-size: clamp(36px, 6vw, 64px);
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+
+.page-lead {
+  color: var(--g-600);
+  font-size: 17px;
+}
+
+.eyebrow {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--g-600);
+}
+
+/* ---------- Шапка ---------- */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--white);
+  border-bottom: var(--line);
+}
+
+.header__inner {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  height: 64px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Знак логотипа — четыре места зала, одно из них выбрано */
+.logo__mark {
+  width: 18px;
+  height: 18px;
+  background:
+    linear-gradient(var(--black), var(--black)) 0 0 / 8px 8px no-repeat,
+    linear-gradient(var(--white), var(--white)) 11.5px 1.5px / 5px 5px no-repeat,
+    linear-gradient(var(--white), var(--white)) 1.5px 11.5px / 5px 5px no-repeat,
+    linear-gradient(var(--white), var(--white)) 11.5px 11.5px / 5px 5px no-repeat,
+    linear-gradient(var(--black), var(--black)) 10px 0 / 8px 8px no-repeat,
+    linear-gradient(var(--black), var(--black)) 0 10px / 8px 8px no-repeat,
+    linear-gradient(var(--black), var(--black)) 10px 10px / 8px 8px no-repeat;
+}
+
+.header__nav {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.menu__link {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  padding: 6px 0;
+  border-bottom: 2px solid transparent;
+}
+
+.menu__link:hover {
+  border-bottom-color: var(--g-400);
+}
+
+.menu__link.active {
+  border-bottom-color: var(--black);
+}
+
+.header__user {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.header__name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.header__name small {
+  font-weight: 400;
+  color: var(--g-600);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.header__burger {
+  display: none;
+  margin-left: auto;
+  width: 44px;
+  height: 44px;
+  border: var(--line);
+  background: var(--white);
+  cursor: pointer;
+}
+
+.burger-icon,
+.burger-icon::before,
+.burger-icon::after {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: var(--black);
+  margin: 0 auto;
+  transition: transform 0.2s;
+}
+
+.burger-icon {
+  position: relative;
+}
+
+.burger-icon::before,
+.burger-icon::after {
+  content: '';
+  position: absolute;
+  left: 0;
+}
+
+.burger-icon::before {
+  top: -6px;
+}
+
+.burger-icon::after {
+  top: 6px;
+}
+
+.burger-icon[data-open='true'] {
+  background: transparent;
+}
+
+.burger-icon[data-open='true']::before {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.burger-icon[data-open='true']::after {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+/* ---------- Подвал ---------- */
+
+.footer {
+  border-top: var(--line);
+  padding: 20px 0;
+  font-size: 12px;
+  color: var(--g-600);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- Кнопки ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 22px;
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--black);
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--white);
+  color: var(--black);
+}
+
+.btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.btn--ghost {
+  background: var(--white);
+  color: var(--black);
+}
+
+.btn--ghost:hover:not(:disabled) {
+  background: var(--black);
+  color: var(--white);
+}
+
+.btn--danger {
+  background: var(--white);
+  color: var(--error);
+  border-color: var(--error);
+}
+
+.btn--danger:hover:not(:disabled) {
+  background: var(--error);
+  color: var(--white);
+}
+
+.btn--sm {
+  min-height: 34px;
+  padding: 0 14px;
+  font-size: 11px;
+}
+
+.btn--block {
+  width: 100%;
+}
+
+.btn--icon {
+  width: 44px;
+  padding: 0;
+  font-size: 18px;
+}
+
+.btn--link {
+  min-height: auto;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--black);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+
+.btn--link:hover:not(:disabled) {
+  background: none;
+  text-decoration-thickness: 2px;
+}
+
+/* ---------- Поля форм ---------- */
+
+input,
+select,
+textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--g-400);
+  border-radius: var(--radius);
+  background: var(--white);
+  font-size: 15px;
+  transition: border-color 0.15s;
+}
+
+textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--black);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--black);
+  box-shadow: 0 0 0 1px var(--black);
+}
+
+select {
+  appearance: none;
+  padding-right: 36px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--black) 50%),
+    linear-gradient(135deg, var(--black) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.field__label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.field__hint {
+  font-size: 12px;
+  color: var(--g-600);
+}
+
+.field__error {
+  font-size: 13px;
+  color: var(--error);
+}
+
+.field[data-invalid='true'] input,
+.field[data-invalid='true'] select,
+.field[data-invalid='true'] textarea {
+  border-color: var(--error);
+}
+
+.form-error {
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--error);
+  background: var(--g-50);
+  color: var(--error);
+  font-size: 14px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+/* ---------- Вход и регистрация ---------- */
+
+.auth {
+  display: flex;
+  justify-content: center;
+  padding-top: 64px;
+  padding-bottom: 80px;
+}
+
+.auth__card {
+  width: 100%;
+  max-width: 420px;
+  padding: 40px;
+  border: var(--line);
+}
+
+.auth__card .page-title {
+  margin-bottom: 28px;
+}
+
+.auth__switch {
+  margin-top: 20px;
+  font-size: 14px;
+  color: var(--g-600);
+}
+
+/* ---------- Афиша ---------- */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+  margin-bottom: 32px;
+  border-top: var(--line);
+  border-bottom: var(--line);
+}
+
+.filters > input,
+.filters > select {
+  width: auto;
+}
+
+.filters__search {
+  flex: 1 1 260px;
+}
+
+.filters__sort {
+  display: flex;
+  gap: 8px;
+}
+
+.filters__sort select {
+  width: auto;
+}
+
+.day {
+  margin-bottom: 44px;
+}
+
+.day__title {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 20px;
+  margin-bottom: 16px;
+}
+
+.day__title span {
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--g-600);
+}
+
+.session-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.session-card {
+  display: flex;
+  gap: 16px;
+  padding: 14px;
+  border: var(--line);
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s;
+}
+
+.session-card:hover {
+  background: var(--black);
+  color: var(--white);
+}
+
+.session-card:hover .poster--text {
+  background: var(--white);
+  color: var(--black);
+}
+
+.session-card:hover .session-card__meta,
+.session-card:hover .session-card__seats {
+  color: var(--g-400);
+}
+
+.session-card[data-soldout='true'] {
+  opacity: 0.45;
+}
+
+.session-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.session-card__time {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.session-card__title {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.session-card__meta {
+  font-size: 13px;
+  color: var(--g-600);
+  margin-top: 2px;
+}
+
+.session-card__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.session-card__price {
+  white-space: nowrap;
+}
+
+.session-card__seats {
+  font-size: 12px;
+  color: var(--g-600);
+}
+
+/* ---------- Постер ---------- */
+
+.poster {
+  flex-shrink: 0;
+  display: block;
+  object-fit: cover;
+  background: var(--g-100);
+}
+
+.poster--sm {
+  width: 92px;
+  height: 132px;
+}
+
+.poster--md {
+  width: 140px;
+  height: 200px;
+}
+
+.poster--text {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding: 10px;
+  background: var(--black);
+  color: var(--white);
+  overflow: hidden;
+  transition: background 0.15s, color 0.15s;
+}
+
+/* Шрифт уменьшается, если самое длинное слово (--longest букв) не помещается в ширину постера.
+   Ширина заглавной буквы шрифта Unbounded примерно равна его размеру. */
+.poster__title {
+  --width: 72px;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: min(11px, calc(var(--width) / (var(--longest, 8) * 1)));
+  line-height: 1.2;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.poster--md .poster__title {
+  --width: 120px;
+  font-size: min(16px, calc(var(--width) / (var(--longest, 8) * 1)));
+}
+
+.poster__age {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border: 1px solid currentColor;
+}
+
+/* ---------- Страница сеанса ---------- */
+
+.session-head {
+  display: flex;
+  gap: 28px;
+  align-items: flex-start;
+  margin-bottom: 36px;
+}
+
+.session-head__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.session-head__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin-top: 20px;
+  border-top: var(--line);
+}
+
+.fact {
+  padding: 12px 24px 0 0;
+  margin-right: 24px;
+}
+
+.fact__value {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.session-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 32px;
+  align-items: start;
+}
+
+/* ---------- Схема зала ---------- */
+
+.scheme {
+  border: var(--line);
+  padding: 20px;
+}
+
+.scheme__tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.scheme__zoom {
+  display: flex;
+  gap: 6px;
+}
+
+.scheme__viewport {
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 8px 0 16px;
+}
+
+.scheme__canvas {
+  width: max-content;
+  margin: 0 auto;
+}
+
+.screen {
+  margin: 0 auto 34px;
+  width: 80%;
+  min-width: 200px;
+  height: 22px;
+  border-top: 3px solid var(--black);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5em;
+  padding-top: 6px;
+  color: var(--g-600);
+}
+
+.seat-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.seat-row__label {
+  width: 22px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--g-600);
+  flex-shrink: 0;
+}
+
+.seat {
+  position: relative;
+  width: var(--seat);
+  height: var(--seat);
+  flex-shrink: 0;
+  padding: 0;
+  border: 1.5px solid var(--black);
+  border-radius: 3px 3px 1px 1px;
+  background: var(--white);
+  font-size: calc(var(--seat) * 0.36);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--g-600);
+  cursor: pointer;
+  transition: transform 0.1s, background 0.1s;
+}
+
+.seat:hover:not(:disabled) {
+  background: var(--g-100);
+  color: var(--black);
+  transform: translateY(-1px);
+}
+
+/* Моё место — залитый квадрат */
+.seat--mine,
+.seat--mine:hover:not(:disabled) {
+  background: var(--black);
+  color: var(--white);
+}
+
+/* Заблокировано другим пользователем — штриховка */
+.seat--locked {
+  background: repeating-linear-gradient(-45deg, var(--black) 0 1.5px, var(--white) 1.5px 5px);
+  color: transparent;
+  cursor: not-allowed;
+}
+
+/* Продано — крест */
+.seat--sold {
+  border-color: var(--g-400);
+  background:
+    linear-gradient(45deg, transparent calc(50% - 0.75px), var(--g-600) calc(50% - 0.75px), var(--g-600) calc(50% + 0.75px), transparent calc(50% + 0.75px)),
+    linear-gradient(-45deg, transparent calc(50% - 0.75px), var(--g-600) calc(50% - 0.75px), var(--g-600) calc(50% + 0.75px), transparent calc(50% + 0.75px));
+  color: transparent;
+  cursor: not-allowed;
+}
+
+/* Исключено из продажи — не изображается, но занимает место в ряду */
+.seat--disabled {
+  visibility: hidden;
+}
+
+.seat--pending {
+  animation: pulse 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  from { opacity: 1; }
+  to { opacity: 0.35; }
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 22px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: var(--line-soft);
+  font-size: 12px;
+  color: var(--g-600);
+}
+
+.legend__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend .seat {
+  --seat: 18px;
+  cursor: default;
+  pointer-events: none;
+}
+
+.offline {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border: 1px dashed var(--black);
+  font-size: 13px;
+}
+
+/* ---------- Панель выбранных мест ---------- */
+
+.panel {
+  position: sticky;
+  top: 88px;
+  border: var(--line);
+  padding: 20px;
+  background: var(--white);
+}
+
+.panel__title {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 16px;
+  margin-bottom: 14px;
+}
+
+.panel__list {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.panel__list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: var(--line-soft);
+  font-size: 14px;
+}
+
+.panel__total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 14px;
+  font-weight: 700;
+}
+
+.panel__total strong {
+  font-family: var(--display);
+  font-size: 20px;
+}
+
+.timer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border: var(--line);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.timer__value {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Последняя минута блокировки — таймер выделяется */
+.timer[data-urgent='true'] {
+  background: var(--black);
+  color: var(--white);
+  animation: pulse 1s ease-in-out infinite alternate;
+}
+
+.panel__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.panel__empty {
+  font-size: 14px;
+  color: var(--g-600);
+}
+
+/* ---------- Билеты ---------- */
+
+.tickets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.ticket {
+  display: flex;
+  flex-direction: column;
+  border: var(--line);
+  break-inside: avoid;
+}
+
+.ticket__head {
+  padding: 14px 16px;
+  background: var(--black);
+  color: var(--white);
+}
+
+.ticket__movie {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.ticket__body {
+  display: flex;
+  gap: 14px;
+  padding: 16px;
+  border-bottom: 1px dashed var(--black);
+}
+
+.ticket__qr {
+  width: 116px;
+  height: 116px;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+}
+
+.ticket__seat {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.ticket__foot {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 16px;
+  font-size: 11px;
+  color: var(--g-600);
+  word-break: break-all;
+  gap: 8px;
+}
+
+/* ---------- Мои брони ---------- */
+
+.booking-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.booking-row {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  gap: 24px;
+  align-items: center;
+  padding: 20px 0;
+  border-bottom: var(--line-soft);
+}
+
+.booking-row:first-child {
+  border-top: var(--line);
+}
+
+.booking-row__when {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.booking-row__when small {
+  display: block;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--g-600);
+  margin-top: 4px;
+}
+
+.booking-row__title {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.booking-row__actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* ---------- Метки статуса ---------- */
+
+.badge {
+  display: inline-block;
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border: 1px solid var(--black);
+  white-space: nowrap;
+}
+
+.badge--confirmed {
+  background: var(--black);
+  color: var(--white);
+}
+
+.badge--locked {
+  border-style: dashed;
+}
+
+.badge--cancelled {
+  border-color: var(--g-400);
+  color: var(--g-600);
+  text-decoration: line-through;
+}
+
+/* ---------- Таблицы (администрирование) ---------- */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.toolbar > input,
+.toolbar > select {
+  width: auto;
+}
+
+.toolbar__search {
+  flex: 1 1 240px;
+}
+
+.toolbar__spacer {
+  flex: 1;
+}
+
+.table-wrap {
+  border-top: var(--line);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--g-600);
+  padding: 12px 12px 12px 0;
+  border-bottom: var(--line);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 14px 12px 14px 0;
+  border-bottom: var(--line-soft);
+  vertical-align: middle;
+}
+
+.table tr:hover td {
+  background: var(--g-50);
+}
+
+.table__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.table__main {
+  font-weight: 600;
+}
+
+.table select {
+  width: auto;
+  min-height: 34px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.th-sort {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.th-sort[data-active='true'] {
+  color: var(--black);
+}
+
+/* ---------- Карточки залов ---------- */
+
+.hall-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.hall-card {
+  border: var(--line);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hall-card__name {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 20px;
+}
+
+.hall-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+/* Конструктор схемы зала */
+.builder .seat--off {
+  border-style: dashed;
+  border-color: var(--g-400);
+  background: var(--g-50);
+  color: var(--g-400);
+}
+
+/* ---------- Модальное окно ---------- */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(11, 11, 11, 0.55);
+  animation: fade 0.15s ease-out;
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+}
+
+.modal__dialog {
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  background: var(--white);
+  border: var(--line);
+}
+
+.modal__dialog--wide {
+  max-width: 900px;
+}
+
+.modal__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 24px;
+  border-bottom: var(--line);
+  background: var(--white);
+}
+
+.modal__title {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.modal__close {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: none;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal__body {
+  padding: 24px;
+}
+
+/* ---------- Всплывающие сообщения ---------- */
+
+.toasts {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: min(380px, calc(100vw - 40px));
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--black);
+  color: var(--white);
+  font-size: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  animation: slide 0.2s ease-out;
+}
+
+@keyframes slide {
+  from { transform: translateY(10px); opacity: 0; }
+}
+
+.toast__mark {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--white);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.toast--error .toast__mark {
+  background: var(--error);
+  border-color: var(--error);
+}
+
+/* ---------- Состояния загрузки и пустого списка ---------- */
+
+.loader {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 40px 0;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--g-600);
+}
+
+.loader__bar {
+  width: 120px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--black) 40%, var(--g-200) 40%);
+  background-size: 250% 100%;
+  animation: load 1s linear infinite;
+}
+
+@keyframes load {
+  from { background-position: 100% 0; }
+  to { background-position: -150% 0; }
+}
+
+.empty {
+  padding: 56px 0;
+  border-top: var(--line);
+  border-bottom: var(--line);
+  text-align: center;
+}
+
+.empty__title {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+
+/* =========================================================================
+   Адаптивная вёрстка
+   ========================================================================= */
+
+/* Планшеты и небольшие ноутбуки: панель мест под схемой */
+@media (max-width: 1024px) {
+  .session-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel {
+    position: static;
+  }
+}
+
+/* Меню сворачивается в кнопку */
+@media (max-width: 900px) {
+  .header__burger {
+    display: block;
+  }
+
+  .header__nav {
+    display: none;
+    position: absolute;
+    top: 64px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 8px var(--gap) 20px;
+    background: var(--white);
+    border-bottom: var(--line);
+  }
+
+  .header__nav[data-open='true'] {
+    display: flex;
+  }
+
+  .menu {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .menu__link {
+    display: block;
+    padding: 14px 0;
+    border-bottom: var(--line-soft);
+    font-size: 14px;
+  }
+
+  .menu__link.active {
+    border-bottom: var(--line-soft);
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    text-decoration-thickness: 2px;
+  }
+
+  .header__user {
+    justify-content: space-between;
+    padding-top: 16px;
+  }
+
+  .header__name {
+    align-items: flex-start;
+  }
+}
+
+/* Телефоны */
+@media (max-width: 640px) {
+  :root {
+    --gap: 16px;
+    --seat: 26px;
+  }
+
+  .page {
+    padding-top: 28px;
+  }
+
+  .filters > input,
+  .filters > select,
+  .filters__sort,
+  .filters__sort select {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .session-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .session-head .poster {
+    display: none;
+  }
+
+  .scheme {
+    padding: 12px;
+    margin: 0 calc(var(--gap) * -1);
+    border-left: none;
+    border-right: none;
+  }
+
+  /* Панель выбранных мест закрепляется у нижнего края экрана */
+  .panel--active {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    padding: 14px var(--gap) calc(14px + env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.12);
+  }
+
+  .panel--active .panel__list {
+    display: none;
+  }
+
+  .panel--active .panel__actions {
+    flex-direction: row;
+  }
+
+  .panel--active .panel__actions .btn {
+    flex: 1;
+  }
+
+  .session-page--active {
+    padding-bottom: 260px;
+  }
+
+  .auth__card {
+    padding: 28px 20px;
+  }
+
+  .form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .booking-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  /* Таблицы перестраиваются в один столбец: каждая строка — карточка */
+  .table thead {
+    display: none;
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+    width: 100%;
+  }
+
+  .table tr {
+    padding: 12px 0;
+    border-bottom: var(--line);
+  }
+
+  .table td {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 5px 0;
+    border: none;
+    text-align: right;
+  }
+
+  .table td::before {
+    content: attr(data-label);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--g-600);
+    text-align: left;
+  }
+
+  .table tr:hover td {
+    background: none;
+  }
+
+  .table__actions {
+    justify-content: flex-end;
+    padding-top: 10px !important;
+  }
+
+  .toasts {
+    left: 16px;
+    right: 16px;
+    bottom: auto;
+    top: 76px;
+    max-width: none;
+  }
+}
+
+/* ---------- Печать билетов (касса) ---------- */
+
+@media print {
+  .header,
+  .footer,
+  .toasts,
+  .no-print,
+  .modal__head {
+    display: none !important;
+  }
+
+  .modal {
+    position: static;
+    background: none;
+    padding: 0;
+  }
+
+  .modal__dialog {
+    max-height: none;
+    border: none;
+  }
+}
