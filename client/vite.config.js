@@ -10,6 +10,9 @@ const apiUrl = process.env.API_URL || 'http://localhost:3000';
 export default defineConfig({
   plugins: [react()],
   server: {
+    // Явный IPv4-адрес: по умолчанию Vite слушает только IPv6 [::1],
+    // и на некоторых компьютерах браузер не может подключиться к localhost:5173.
+    host: '127.0.0.1',
     port: 5173,
     proxy: {
       '/api': apiUrl,
