@@ -571,18 +571,6 @@ select {
   color: var(--white);
 }
 
-/* День без сеансов: кнопка работает, но приглушена */
-.chip[data-empty='true'] {
-  color: var(--g-400);
-  border-color: var(--g-200);
-}
-
-.chip[data-empty='true'][aria-pressed='true'] {
-  background: var(--g-600);
-  border-color: var(--g-600);
-  color: var(--white);
-}
-
 .afisha-count {
   margin-bottom: 16px;
   font-size: 12px;

@@ -140,8 +140,6 @@ export default function AfishaPage() {
             key={d.value}
             className="chip"
             aria-pressed={day === d.value}
-            data-empty={Boolean(overview) && !overview.days.has(d.value)}
-            title={overview && !overview.days.has(d.value) ? 'В этот день сеансов нет' : undefined}
             onClick={() => updateParams({ date: d.value })}
           >
             {d.label}
