@@ -19,3 +19,27 @@ kinomesto/
 cp .env.example .env
 docker compose up -d db
 ```
+
+## Подготовка базы данных
+
+```bash
+cd server
+npm install
+npm run db:reset   # создать таблицы и заполнить тестовыми данными
+```
+
+Другие команды:
+
+- `npm run db:init` — создать недостающие таблицы, данные не изменяются;
+- `npm run db:seed` — очистить таблицы и заново заполнить тестовыми данными.
+
+Схема базы данных находится в файле `server/db/schema.sql`.
+
+## Тестовые учётные записи
+
+| Роль | Адрес электронной почты | Пароль |
+|---|---|---|
+| Администратор | admin@kinomesto.by | admin12345 |
+| Кассир | cashier@kinomesto.by | cashier12345 |
+| Клиент | client@kinomesto.by | client12345 |
+| Клиент | client2@kinomesto.by | client12345 |

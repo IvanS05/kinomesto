@@ -1,0 +1,20 @@
+{
+  "name": "kinomesto-server",
+  "version": "1.0.0",
+  "description": "Серверная часть веб-приложения для бронирования мест в кинотеатре",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "db:init": "node db/init.js",
+    "db:seed": "node db/seed.js",
+    "db:reset": "node db/init.js --reset && node db/seed.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "pg": "^8.23.1"
+  }
+}
