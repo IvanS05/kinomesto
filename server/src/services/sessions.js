@@ -14,7 +14,8 @@ const MINUTE = 60 * 1000;
 const DAY = 24 * 60 * MINUTE;
 
 // Поля сеанса для клиента: фильм и зал вложенными объектами,
-// freeSeats — сколько мест ещё можно купить.
+// freeSeats — сколько мест ещё можно купить, bookedSeats — сколько действующих броней
+// (по нему форма администратора блокирует изменение фильма, зала и времени).
 const SESSION_FIELDS = `
   s.id, s.starts_at AS "startsAt", s.ends_at AS "endsAt", s.price,
   json_build_object(
@@ -24,7 +25,9 @@ const SESSION_FIELDS = `
   json_build_object('id', h.id, 'name', h.name) AS hall,
   (SELECT count(*)::int FROM seats st WHERE st.hall_id = s.hall_id AND st.is_active)
     - (SELECT count(*)::int FROM bookings b WHERE b.session_id = s.id AND b.status <> 'cancelled')
-    AS "freeSeats"`;
+    AS "freeSeats",
+  (SELECT count(*)::int FROM bookings b WHERE b.session_id = s.id AND b.status <> 'cancelled')
+    AS "bookedSeats"`;
 
 const SESSION_FROM = `
   FROM sessions s

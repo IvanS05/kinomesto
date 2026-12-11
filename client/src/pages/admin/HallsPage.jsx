@@ -2,10 +2,11 @@
 // При создании зала места создаются автоматически (ряды × места в ряду).
 // В конструкторе щелчок по месту исключает его из продажи или возвращает обратно.
 // Схему зала, по которому уже созданы сеансы, изменить нельзя.
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../../api.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useForm } from '../../hooks/useForm.js';
+import { useList } from '../../hooks/useList.js';
 import Modal from '../../components/Modal.jsx';
 import ConfirmDialog from '../../components/ConfirmDialog.jsx';
 import { Empty, Field, Loader } from '../../components/Ui.jsx';
@@ -13,15 +14,11 @@ import { plural } from '../../format.js';
 
 export default function HallsPage() {
   const toast = useToast();
-  const [halls, setHalls] = useState(null);
   const [editing, setEditing] = useState(null);   // зал в форме ({} — новый)
   const [building, setBuilding] = useState(null); // зал в конструкторе схемы
   const [deleting, setDeleting] = useState(null);
 
-  const load = useCallback(() => {
-    api.get('/api/halls').then((d) => setHalls(d.items)).catch((e) => toast.error(e.message));
-  }, [toast]);
-  useEffect(load, [load]);
+  const [halls, load] = useList('/api/halls');
 
   async function remove(hall) {
     try {

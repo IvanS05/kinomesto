@@ -1,10 +1,11 @@
 // Администрирование: расписание сеансов (ФТ-6).
 // Сервер проверяет, что сеанс не в прошлом, не дальше 60 дней и не пересекается
 // с другими сеансами зала (с учётом 15 минут на подготовку); ошибки выводятся в форме.
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api, toQuery } from '../../api.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useForm } from '../../hooks/useForm.js';
+import { useList } from '../../hooks/useList.js';
 import Modal from '../../components/Modal.jsx';
 import ConfirmDialog from '../../components/ConfirmDialog.jsx';
 import { Empty, Field, Loader } from '../../components/Ui.jsx';
@@ -13,16 +14,12 @@ import { formatPrice, formatShortDate, formatTime, fromLocalInput, toLocalInput 
 export default function SessionsPage() {
   const toast = useToast();
   const [filters, setFilters] = useState({ q: '', date: '' });
-  const [sessions, setSessions] = useState(null);
   const [movies, setMovies] = useState([]);
   const [halls, setHalls] = useState([]);
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
 
-  const load = useCallback(() => {
-    api.get(`/api/sessions${toQuery(filters)}`).then((d) => setSessions(d.items)).catch((e) => toast.error(e.message));
-  }, [filters, toast]);
-  useEffect(load, [load]);
+  const [sessions, load] = useList(`/api/sessions${toQuery(filters)}`);
 
   useEffect(() => {
     api.get('/api/movies').then((d) => setMovies(d.items)).catch(() => {});
@@ -132,6 +129,8 @@ function SessionForm({ session, movies, halls, onClose, onSaved }) {
     price: session.price ?? '',
   });
   const { errors } = form;
+  // На сеанс уже есть брони: сервер разрешает менять только цену, поэтому остальные поля заблокированы.
+  const hasBookings = session.bookedSeats > 0;
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -153,21 +152,26 @@ function SessionForm({ session, movies, halls, onClose, onSaved }) {
     <Modal title={session.id ? 'Изменение сеанса' : 'Новый сеанс'} onClose={onClose}>
       <form onSubmit={handleSubmit} noValidate>
         {errors._form && <p className="form-error">{errors._form}</p>}
+        {hasBookings && (
+          <p className="form-note">
+            На сеанс есть брони ({session.bookedSeats}), поэтому фильм, зал и время изменить нельзя — только цену.
+          </p>
+        )}
         <Field label="Фильм" error={errors.movieId}>
-          <select {...form.field('movieId')} required>
+          <select {...form.field('movieId')} required disabled={hasBookings}>
             <option value="">Выберите фильм</option>
             {movies.map((m) => <option key={m.id} value={m.id}>{m.title} ({m.durationMin} мин)</option>)}
           </select>
         </Field>
         <Field label="Зал" error={errors.hallId}>
-          <select {...form.field('hallId')} required>
+          <select {...form.field('hallId')} required disabled={hasBookings}>
             <option value="">Выберите зал</option>
             {halls.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
           </select>
         </Field>
         <div className="form-row">
           <Field label="Дата и время начала" error={errors.startsAt}>
-            <input type="datetime-local" {...form.field('startsAt')} required />
+            <input type="datetime-local" {...form.field('startsAt')} required disabled={hasBookings} />
           </Field>
           <Field label="Цена, руб." error={errors.price} hint="От 1 до 100">
             <input type="number" min={1} max={100} step="0.01" {...form.field('price', { number: true })} required />

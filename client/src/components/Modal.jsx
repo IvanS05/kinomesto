@@ -1,5 +1,9 @@
 // Модальное окно. Закрывается крестиком, клавишей Esc или щелчком по затемнённому фону.
+// Окно выводится прямо в <body> (портал), отдельно от страницы. Пока оно открыто,
+// у <body> есть класс modal-open: при печати страница скрывается и печатается только окно
+// (например, билеты, а не страница сеанса под ними).
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 
 export default function Modal({ title, onClose, wide = false, children }) {
   const dialogRef = useRef(null);
@@ -8,14 +12,16 @@ export default function Modal({ title, onClose, wide = false, children }) {
     const onKey = (e) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden'; // страница под окном не прокручивается
+    document.body.classList.add('modal-open');
     dialogRef.current?.focus();
     return () => {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
+      document.body.classList.remove('modal-open');
     };
   }, [onClose]);
 
-  return (
+  return createPortal(
     <div className="modal" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
         ref={dialogRef}
@@ -33,6 +39,7 @@ export default function Modal({ title, onClose, wide = false, children }) {
         </div>
         <div className="modal__body">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

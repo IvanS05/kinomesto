@@ -1,6 +1,7 @@
 // Администрирование: пользователи и назначение ролей (ФТ-16).
 // Собственную роль администратор изменить не может.
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useList } from '../../hooks/useList.js';
 import { api, toQuery } from '../../api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -11,17 +12,9 @@ export default function UsersPage() {
   const { user: me } = useAuth();
   const toast = useToast();
   const [q, setQ] = useState('');
-  const [users, setUsers] = useState(null);
   const [savingId, setSavingId] = useState(null);
 
-  const load = useCallback(() => {
-    api.get(`/api/users${toQuery({ q })}`).then((d) => setUsers(d.items)).catch((e) => toast.error(e.message));
-  }, [q, toast]);
-
-  useEffect(() => {
-    const timer = setTimeout(load, 300);
-    return () => clearTimeout(timer);
-  }, [load]);
+  const [users, , setUsers] = useList(`/api/users${toQuery({ q })}`);
 
   async function changeRole(user, role) {
     setSavingId(user.id);

@@ -1,9 +1,10 @@
 // Администрирование: фильмы афиши (ФТ-4).
 // Создание и изменение — в модальном окне, удаление — после подтверждения.
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api, toQuery } from '../../api.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { useForm } from '../../hooks/useForm.js';
+import { useList } from '../../hooks/useList.js';
 import Modal from '../../components/Modal.jsx';
 import ConfirmDialog from '../../components/ConfirmDialog.jsx';
 import { Empty, Field, Loader } from '../../components/Ui.jsx';
@@ -13,16 +14,11 @@ const EMPTY_MOVIE = { title: '', genre: '', durationMin: '', ageRating: '', desc
 export default function MoviesPage() {
   const toast = useToast();
   const [q, setQ] = useState('');
-  const [movies, setMovies] = useState(null);
   const [options, setOptions] = useState({ genres: [], ageRatings: [] });
   const [editing, setEditing] = useState(null);  // фильм в форме ({} — новый)
   const [deleting, setDeleting] = useState(null);
 
-  const load = useCallback(() => {
-    api.get(`/api/movies${toQuery({ q })}`).then((d) => setMovies(d.items)).catch((e) => toast.error(e.message));
-  }, [q, toast]);
-
-  useEffect(load, [load]);
+  const [movies, load] = useList(`/api/movies${toQuery({ q })}`);
   useEffect(() => {
     api.get('/api/movies/options').then(setOptions).catch(() => {});
   }, []);

@@ -24,6 +24,10 @@ CREATE TABLE IF NOT EXISTS movies (
     poster_url   VARCHAR(500)
 );
 
+-- Два фильма с одинаковым названием в афише запутали бы покупателей и администратора.
+-- Сравнение без учёта регистра: «Начало» и «начало» считаются одним названием.
+CREATE UNIQUE INDEX IF NOT EXISTS ux_movies_title ON movies (lower(title));
+
 -- Залы. Размер зала задаётся числом рядов и мест в ряду.
 CREATE TABLE IF NOT EXISTS halls (
     id            SERIAL PRIMARY KEY,

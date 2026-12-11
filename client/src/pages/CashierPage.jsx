@@ -1,27 +1,19 @@
 // Касса: выбор сеанса для продажи билетов посетителю (ФТ-14).
 // Кассир выбирает сеанс, затем места на схеме зала, указывает имя посетителя
 // и после получения оплаты подтверждает бронь — билеты выводятся для печати.
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useList } from '../hooks/useList.js';
 import { useNavigate } from 'react-router';
-import { api, toQuery } from '../api.js';
-import { useToast } from '../context/ToastContext.jsx';
+import { toQuery } from '../api.js';
 import { Empty, Loader } from '../components/Ui.jsx';
 import { formatPrice, formatTime, isoDate } from '../format.js';
 
 export default function CashierPage() {
-  const toast = useToast();
   const navigate = useNavigate();
   const [date, setDate] = useState(isoDate(new Date()));
   const [q, setQ] = useState('');
-  const [sessions, setSessions] = useState(null);
 
-  useEffect(() => {
-    setSessions(null);
-    api
-      .get(`/api/sessions${toQuery({ date, q })}`)
-      .then((data) => setSessions(data.items))
-      .catch((err) => toast.error(err.message));
-  }, [date, q, toast]);
+  const [sessions] = useList(`/api/sessions${toQuery({ date, q })}`);
 
   return (
     <div className="container page">
@@ -62,7 +54,7 @@ export default function CashierPage() {
                 <tr key={s.id}>
                   <td data-label="Начало" className="table__main">{formatTime(s.startsAt)}</td>
                   <td data-label="Фильм">
-                    {s.movie.title} <span className="muted">· {s.movie.ageRating}</span>
+                    <span>{s.movie.title} <span className="muted">· {s.movie.ageRating}</span></span>
                   </td>
                   <td data-label="Зал">{s.hall.name}</td>
                   <td data-label="Цена" className="nowrap">{formatPrice(s.price)}</td>

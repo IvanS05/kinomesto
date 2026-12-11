@@ -135,7 +135,10 @@ export default function SessionPage() {
 
   return (
     <div className={`container page session-page${mySeats.length ? ' session-page--active' : ''}`}>
-      <Link to="/" className="btn btn--link" style={{ marginBottom: 24 }}>← Афиша</Link>
+      {/* Кассир приходит на страницу сеанса из кассы — туда и возвращается */}
+      <Link to={staff ? '/cashier' : '/'} className="btn btn--link" style={{ marginBottom: 24 }}>
+        ← {staff ? 'Касса' : 'Афиша'}
+      </Link>
 
       <header className="session-head">
         <Poster movie={movie} size="md" />

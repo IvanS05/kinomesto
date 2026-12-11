@@ -29,6 +29,9 @@ export default function TicketCard({ ticket }) {
             <br />
             {formatDateTime(ticket.startsAt)}
           </p>
+          {ticket.customerName && (
+            <p className="muted" style={{ marginTop: 8, fontSize: 13 }}>Посетитель: {ticket.customerName}</p>
+          )}
         </div>
       </div>
       <div className="ticket__foot">

@@ -1297,6 +1297,25 @@ select {
   color: var(--g-400);
 }
 
+/* Заблокированное поле формы */
+input:disabled,
+select:disabled,
+textarea:disabled {
+  background: var(--g-50);
+  color: var(--g-600);
+  border-color: var(--g-400);
+  cursor: not-allowed;
+}
+
+/* Пояснение в форме (не ошибка) */
+.form-note {
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--black);
+  background: var(--g-50);
+  font-size: 14px;
+}
+
 /* Окно оплаты */
 .payment {
   display: flex;
@@ -1668,7 +1687,7 @@ select {
     background: none;
   }
 
-  .table__actions {
+  .table .table__actions {
     justify-content: flex-end;
     flex-wrap: wrap;
     gap: 8px !important;
@@ -1695,6 +1714,18 @@ select {
 /* ---------- Печать билетов (касса) ---------- */
 
 @media print {
+  /* Открыто окно (например, с билетами) — печатается только оно */
+  body.modal-open > #root {
+    display: none !important;
+  }
+
+  .ticket {
+    max-width: 340px;
+    break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
   .header,
   .footer,
   .toasts,
@@ -1710,7 +1741,17 @@ select {
   }
 
   .modal__dialog {
+    max-width: none;
     max-height: none;
+    overflow: visible;
     border: none;
+  }
+
+  .modal__body {
+    padding: 0;
+  }
+
+  .tickets {
+    grid-template-columns: repeat(2, 340px);
   }
 }

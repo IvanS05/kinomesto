@@ -1,6 +1,7 @@
 // «Мои брони»: брони и билеты клиента (ФТ-10, ФТ-11).
 // Подтверждённый билет можно открыть с QR-кодом и отменить не позднее чем за 1 ч до начала.
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useList } from '../hooks/useList.js';
 import { Link } from 'react-router';
 import { api, toQuery } from '../api.js';
 import { useToast } from '../context/ToastContext.jsx';
@@ -15,18 +16,10 @@ const HOUR = 60 * 60 * 1000;
 export default function MyBookingsPage() {
   const toast = useToast();
   const [status, setStatus] = useState('');
-  const [items, setItems] = useState(null);
   const [ticket, setTicket] = useState(null);       // билет, открытый в окне
   const [toCancel, setToCancel] = useState(null);   // бронь, ожидающая подтверждения отмены
 
-  const load = useCallback(() => {
-    api
-      .get(`/api/bookings${toQuery({ status, sort: 'starts_at', order: 'desc' })}`)
-      .then((data) => setItems(data.items))
-      .catch((err) => toast.error(err.message));
-  }, [status, toast]);
-
-  useEffect(load, [load]);
+  const [items, load] = useList(`/api/bookings${toQuery({ status, sort: 'starts_at', order: 'desc' })}`);
 
   async function cancel(booking) {
     try {

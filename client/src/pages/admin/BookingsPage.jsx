@@ -2,7 +2,8 @@
 // Поиск по имени и адресу клиента или имени посетителя, фильтр по статусу,
 // сортировка по дате создания брони или по времени сеанса.
 // Кассир подтверждает бронь клиента после оплаты в кассе и может отменить бронь до начала сеанса.
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useList } from '../../hooks/useList.js';
 import { api, toQuery } from '../../api.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import Modal from '../../components/Modal.jsx';
@@ -14,19 +15,11 @@ import { formatDateTime, formatPrice, formatShortDate, formatTime } from '../../
 export default function BookingsPage() {
   const toast = useToast();
   const [filters, setFilters] = useState({ q: '', status: '', sort: 'created_at', order: 'desc' });
-  const [items, setItems] = useState(null);
   const [ticket, setTicket] = useState(null);
   const [action, setAction] = useState(null); // { type: 'confirm' | 'cancel', booking }
 
-  const load = useCallback(() => {
-    api.get(`/api/bookings${toQuery(filters)}`).then((d) => setItems(d.items)).catch((e) => toast.error(e.message));
-  }, [filters, toast]);
-
-  // Поиск запускается через 300 мс после окончания ввода.
-  useEffect(() => {
-    const timer = setTimeout(load, 300);
-    return () => clearTimeout(timer);
-  }, [load]);
+  // Поиск запускается через 300 мс после окончания ввода (хук useList).
+  const [items, load] = useList(`/api/bookings${toQuery(filters)}`);
 
   const set = (name) => (e) => setFilters({ ...filters, [name]: e.target.value });
 
