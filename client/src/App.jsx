@@ -6,6 +6,9 @@ import Header from './components/Header.jsx';
 import AfishaPage from './pages/AfishaPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
+import SessionPage from './pages/SessionPage.jsx';
+import MyBookingsPage from './pages/MyBookingsPage.jsx';
+import RequireRole from './components/RequireRole.jsx';
 
 function Layout() {
   return (
@@ -41,6 +44,11 @@ export default function App() {
               <Route index element={<AfishaPage />} />
               <Route path="login" element={<LoginPage />} />
               <Route path="register" element={<RegisterPage />} />
+              <Route path="sessions/:id" element={<SessionPage />} />
+              <Route
+                path="my/bookings"
+                element={<RequireRole roles={['client']}><MyBookingsPage /></RequireRole>}
+              />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>

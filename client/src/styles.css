@@ -1040,11 +1040,19 @@ select {
 .ticket__foot {
   display: flex;
   justify-content: space-between;
+  align-items: flex-start;
   padding: 10px 16px;
   font-size: 11px;
   color: var(--g-600);
-  word-break: break-all;
   gap: 8px;
+}
+
+.ticket__foot span {
+  word-break: break-all; /* длинный код билета переносится в любом месте */
+}
+
+.ticket__foot strong {
+  white-space: nowrap;
 }
 
 /* ---------- Мои брони ---------- */
@@ -1502,6 +1510,7 @@ select {
   /* Панель выбранных мест закрепляется у нижнего края экрана */
   .panel--active {
     position: fixed;
+    top: auto;
     left: 0;
     right: 0;
     bottom: 0;
@@ -1518,11 +1527,15 @@ select {
   }
 
   .panel--active .panel__actions {
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
 
   .panel--active .panel__actions .btn {
-    flex: 1;
+    min-width: 0;
+    padding: 0 10px;
+    white-space: normal;
+    line-height: 1.2;
   }
 
   .session-page--active {
