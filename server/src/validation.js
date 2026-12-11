@@ -67,9 +67,13 @@ export const movieSchema = z.object({
   ageRating: z.enum(AGE_RATINGS, { error: 'Выберите возрастное ограничение из списка' }),
   description: text().max(2000, 'Описание не длиннее 2000 символов').default(''),
   // Ссылка на постер необязательна: пустая строка превращается в null.
+  // Допускаются только адреса http и https: ссылки вида javascript: или data: отклоняются.
   posterUrl: z.preprocess(
     (value) => (value === '' || value === undefined ? null : value),
-    z.url({ error: 'Некорректная ссылка' }).max(500, 'Ссылка не длиннее 500 символов').nullable(),
+    z
+      .url({ protocol: /^https?$/, error: 'Укажите ссылку, начинающуюся с http:// или https://' })
+      .max(500, 'Ссылка не длиннее 500 символов')
+      .nullable(),
   ),
 });
 
