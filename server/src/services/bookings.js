@@ -255,7 +255,8 @@ export async function cancelBooking(user, bookingId) {
 // ---------- Список броней ----------
 
 // Клиент видит только свои брони, кассир и администратор — все.
-// Поиск — по имени и адресу клиента и по имени посетителя, указанному кассиром.
+// Поиск — по имени и адресу клиента, по имени посетителя, указанному кассиром,
+// и по названию фильма (например, чтобы найти всех, кто купил билеты на фильм).
 // Блокировки, которые сняли или которые истекли до оплаты (cancelled без confirmed_at),
 // в список не попадают: это не брони, а брошенный выбор мест.
 const BOOKING_SORT = { created_at: 'b.created_at', starts_at: 'se.starts_at' };
@@ -266,7 +267,7 @@ export async function listBookings(user, { q, status, sort, order }) {
     `${BOOKING_SELECT}
      WHERE ($1::int IS NULL OR b.user_id = $1)
        AND NOT (b.status = 'cancelled' AND b.confirmed_at IS NULL)
-       AND ($2::text IS NULL OR u.full_name ILIKE $2 OR u.email ILIKE $2 OR b.customer_name ILIKE $2)
+       AND ($2::text IS NULL OR u.full_name ILIKE $2 OR u.email ILIKE $2 OR b.customer_name ILIKE $2 OR m.title ILIKE $2)
        AND ($3::text IS NULL OR b.status = $3)
      ORDER BY ${orderBy}
      LIMIT 500`,
