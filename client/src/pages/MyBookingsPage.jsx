@@ -19,7 +19,8 @@ export default function MyBookingsPage() {
   const [ticket, setTicket] = useState(null);       // билет, открытый в окне
   const [toCancel, setToCancel] = useState(null);   // бронь, ожидающая подтверждения отмены
 
-  const [items, load] = useList(`/api/bookings${toQuery({ status, sort: 'starts_at', order: 'desc' })}`);
+  // последние оформленные брони — сверху
+  const [items, load] = useList(`/api/bookings${toQuery({ status, sort: 'created_at', order: 'desc' })}`);
 
   async function cancel(booking) {
     try {
