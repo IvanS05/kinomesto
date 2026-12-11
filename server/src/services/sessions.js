@@ -110,12 +110,24 @@ export async function deleteSession(id) {
     const { rowCount } = await client.query('SELECT 1 FROM sessions WHERE id = $1 FOR UPDATE', [id]);
     if (rowCount === 0) throw new HttpError(404, 'Сеанс не найден');
 
-    const { rowCount: sold } = await client.query(
-      "SELECT 1 FROM bookings WHERE session_id = $1 AND status = 'confirmed' LIMIT 1",
+    // Удалять можно только сеанс без истории продаж. Если билет хоть раз был оплачен
+    // (confirmed_at заполнено — даже если потом билет отменили), сеанс остаётся в базе:
+    // иначе каскадное удаление стёрло бы оплаченные и возвращённые билеты.
+    // Активная блокировка — кто-то прямо сейчас выбирает места на этот сеанс.
+    const { rows } = await client.query(
+      `SELECT bool_or(confirmed_at IS NOT NULL) AS "wasSold",
+              bool_or(status = 'locked' AND locked_until > now()) AS "isLocked"
+       FROM bookings WHERE session_id = $1`,
       [id],
     );
-    if (sold > 0) throw new HttpError(409, 'Нельзя удалить сеанс, на который проданы билеты');
+    if (rows[0].wasSold) {
+      throw new HttpError(409, 'На сеанс продавались билеты — удалить его нельзя, история продаж сохраняется');
+    }
+    if (rows[0].isLocked) {
+      throw new HttpError(409, 'Сейчас на сеанс выбирают места — попробуйте удалить его через несколько минут');
+    }
 
+    // Вместе с сеансом удаляются только брошенные выборы мест (никогда не оплаченные брони).
     await client.query('DELETE FROM sessions WHERE id = $1', [id]);
   });
 }
