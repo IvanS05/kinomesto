@@ -66,6 +66,13 @@ export async function requireAuth(req, res, next) {
   next();
 }
 
+// Промежуточный обработчик для страниц, доступных всем: если пользователь вошёл,
+// его данные попадают в req.user, иначе req.user = null. Ошибку не возвращает.
+export async function optionalAuth(req, res, next) {
+  req.user = await userFromToken(req.cookies[COOKIE_NAME]);
+  next();
+}
+
 // Промежуточный обработчик: пропускает только пользователей с одной из ролей.
 // Используется после requireAuth, например:
 //   router.post('/', requireAuth, requireRole('admin'), handler)

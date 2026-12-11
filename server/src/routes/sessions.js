@@ -2,8 +2,9 @@
 // Просмотр и поиск доступны всем, изменение — только администратору. Логика — в services/sessions.js.
 import { Router } from 'express';
 import { validate, sessionSchema, sessionFiltersSchema, parseId } from '../validation.js';
-import { requireAuth, requireRole } from '../auth.js';
+import { requireAuth, requireRole, optionalAuth } from '../auth.js';
 import * as sessions from '../services/sessions.js';
+import { getSeatMap } from '../services/bookings.js';
 
 const router = Router();
 const adminOnly = [requireAuth, requireRole('admin')];
@@ -19,6 +20,12 @@ router.get('/', validate(sessionFiltersSchema, 'query'), async (req, res) => {
 // GET /api/sessions/:id — один сеанс.
 router.get('/:id', async (req, res) => {
   res.json({ session: await sessions.getSession(parseId(req.params.id)) });
+});
+
+// GET /api/sessions/:id/seats — схема зала сеанса с текущими статусами мест.
+// Доступна всем; вошедшему пользователю дополнительно отмечаются его собственные места.
+router.get('/:id/seats', optionalAuth, async (req, res) => {
+  res.json(await getSeatMap(parseId(req.params.id), req.user));
 });
 
 // POST /api/sessions — создание сеанса. Тело: { movieId, hallId, startsAt, price }.

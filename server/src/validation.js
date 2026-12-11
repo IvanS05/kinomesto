@@ -116,6 +116,35 @@ export const sessionFiltersSchema = z.object({
   order: z.enum(['asc', 'desc']).catch('asc'),
 });
 
+// ---------- Брони ----------
+
+// POST /api/bookings — блокировка места.
+export const lockSchema = z.object({
+  sessionId: id('Укажите сеанс'),
+  seatId: id('Укажите место'),
+});
+
+// POST /api/bookings/confirm — подтверждение одной или нескольких броней.
+// customerName — имя посетителя, указывается кассиром при продаже в кассе.
+export const confirmSchema = z.object({
+  bookingIds: z
+    .array(id('Некорректный номер брони'), { error: 'Ожидается список броней' })
+    .min(1, 'Выберите хотя бы одно место')
+    .max(50, 'Слишком много мест в одном подтверждении'),
+  customerName: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    text().min(2, 'Имя посетителя: не менее 2 символов').max(100, 'Имя посетителя: не более 100 символов').optional(),
+  ),
+});
+
+// GET /api/bookings?q=&status=&sort=&order= — список броней.
+export const bookingFiltersSchema = z.object({
+  q: optionalParam(text().max(100)),
+  status: optionalParam(z.enum(['locked', 'confirmed', 'cancelled'], { error: 'Неизвестный статус' })),
+  sort: z.enum(['created_at', 'starts_at']).catch('created_at'),
+  order: z.enum(['asc', 'desc']).catch('desc'),
+});
+
 // ---------- Пользователи ----------
 
 export const userFiltersSchema = z.object({

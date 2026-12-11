@@ -7,6 +7,7 @@ import movieRoutes from './routes/movies.js';
 import hallRoutes from './routes/halls.js';
 import sessionRoutes from './routes/sessions.js';
 import userRoutes from './routes/users.js';
+import bookingRoutes from './routes/bookings.js';
 
 export function createApp() {
   const app = express();
@@ -23,6 +24,7 @@ export function createApp() {
   app.use('/api/halls', hallRoutes);
   app.use('/api/sessions', sessionRoutes);
   app.use('/api/users', userRoutes);
+  app.use('/api/bookings', bookingRoutes);
 
   // Запрос к несуществующему маршруту программного интерфейса.
   app.use('/api', () => {
