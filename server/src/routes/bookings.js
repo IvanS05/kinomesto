@@ -6,6 +6,7 @@ import { validate, lockSchema, confirmSchema, bookingFiltersSchema, parseId } fr
 import { requireAuth } from '../auth.js';
 import * as bookings from '../services/bookings.js';
 import * as realtime from '../realtime.js';
+import { sendTickets } from '../mail.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -28,6 +29,12 @@ router.post('/confirm', validate(confirmSchema), async (req, res) => {
   const tickets = await bookings.confirmBookings(req.user, req.body);
   realtime.seatsConfirmed(tickets);
   res.json({ tickets });
+
+  // Письмо отправляется после ответа и без ожидания: пользователь не ждёт почтовый сервер,
+  // а ошибка отправки не отменяет подтверждённую бронь — билет остаётся в «Моих бронях».
+  sendTickets(tickets).catch((err) => {
+    console.error('Не удалось отправить письмо с билетами:', err.message);
+  });
 });
 
 // POST /api/bookings/:id/cancel — отмена брони.

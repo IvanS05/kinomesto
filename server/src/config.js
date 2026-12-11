@@ -15,6 +15,16 @@ export const config = {
   jwtSecret: process.env.JWT_SECRET,
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
   timeZone: 'Europe/Minsk', // часовой пояс кинотеатра: по нему фильтруются сеансы по дате
+
+  // Почтовый сервер (SMTP). Если SMTP_HOST не задан, письма отправляются
+  // в тестовый сервис Ethereal: они не доставляются, но их можно открыть по ссылке из журнала сервера.
+  mail: {
+    host: process.env.SMTP_HOST || '',
+    port: Number(process.env.SMTP_PORT) || 587,
+    user: process.env.SMTP_USER || '',
+    pass: process.env.SMTP_PASS || '',
+    from: process.env.MAIL_FROM || 'КиноМесто <no-reply@kinomesto.local>',
+  },
 };
 
 // Правила предметной области (раздел 2.2 пояснительной записки).
