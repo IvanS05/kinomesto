@@ -46,4 +46,3 @@ export function plural(n, [one, few, many]) {
 
 export const ROLE_NAMES = { client: 'Клиент', cashier: 'Кассир', admin: 'Администратор' };
 
-export const STATUS_NAMES = { locked: 'Заблокировано', confirmed: 'Подтверждено', cancelled: 'Отменено' };

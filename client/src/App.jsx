@@ -8,7 +8,16 @@ import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import SessionPage from './pages/SessionPage.jsx';
 import MyBookingsPage from './pages/MyBookingsPage.jsx';
+import CashierPage from './pages/CashierPage.jsx';
+import MoviesPage from './pages/admin/MoviesPage.jsx';
+import HallsPage from './pages/admin/HallsPage.jsx';
+import SessionsPage from './pages/admin/SessionsPage.jsx';
+import BookingsPage from './pages/admin/BookingsPage.jsx';
+import UsersPage from './pages/admin/UsersPage.jsx';
 import RequireRole from './components/RequireRole.jsx';
+
+const STAFF = ['cashier', 'admin'];
+const ADMIN = ['admin'];
 
 function Layout() {
   return (
@@ -49,6 +58,12 @@ export default function App() {
                 path="my/bookings"
                 element={<RequireRole roles={['client']}><MyBookingsPage /></RequireRole>}
               />
+              <Route path="cashier" element={<RequireRole roles={STAFF}><CashierPage /></RequireRole>} />
+              <Route path="admin/bookings" element={<RequireRole roles={STAFF}><BookingsPage /></RequireRole>} />
+              <Route path="admin/movies" element={<RequireRole roles={ADMIN}><MoviesPage /></RequireRole>} />
+              <Route path="admin/halls" element={<RequireRole roles={ADMIN}><HallsPage /></RequireRole>} />
+              <Route path="admin/sessions" element={<RequireRole roles={ADMIN}><SessionsPage /></RequireRole>} />
+              <Route path="admin/users" element={<RequireRole roles={ADMIN}><UsersPage /></RequireRole>} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>
