@@ -1,10 +1,7 @@
 node_modules/
 dist/
-coverage/
 .env
 *.log
-test-results/
-playwright-report/
 .vscode/
 .DS_Store
 Thumbs.db

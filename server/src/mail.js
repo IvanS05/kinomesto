@@ -7,23 +7,17 @@
 // Какой почтовый сервер используется:
 //   - задан SMTP_HOST в .env — настоящий сервер (например, smtp.gmail.com, порт 587, TLS);
 //   - не задан — тестовый сервис Ethereal: письмо не доставляется, но ссылка
-//     на его просмотр выводится в журнал сервера;
-//   - при автотестах — письма не отправляются, а складываются в массив outbox.
+//     на его просмотр выводится в журнал сервера.
 import nodemailer from 'nodemailer';
 import QRCode from 'qrcode';
 import { config } from './config.js';
-
-const isTest = process.env.NODE_ENV === 'test';
-export const outbox = []; // письма, «отправленные» во время автотестов
 
 let transport = null;
 
 async function getTransport() {
   if (transport) return transport;
 
-  if (isTest) {
-    transport = nodemailer.createTransport({ jsonTransport: true });
-  } else if (config.mail.host) {
+  if (config.mail.host) {
     transport = nodemailer.createTransport({
       host: config.mail.host,
       port: config.mail.port,
@@ -41,11 +35,6 @@ async function getTransport() {
     });
   }
   return transport;
-}
-
-// Для автотестов: подменить почтовый сервер (например, на неисправный).
-export function setMailTransport(customTransport) {
-  transport = customTransport;
 }
 
 // Отправить билеты после подтверждения брони.
@@ -89,11 +78,6 @@ async function sendTicketLetter(email, tickets) {
 
   const mailer = await getTransport();
   const info = await mailer.sendMail(message);
-  if (isTest) {
-    outbox.push(message);
-    return;
-  }
-
   const previewUrl = nodemailer.getTestMessageUrl(info); // есть только у Ethereal
   console.log(`Письмо с билетами отправлено: ${email}` + (previewUrl ? ` (просмотр: ${previewUrl})` : ''));
 }

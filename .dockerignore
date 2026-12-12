@@ -1,10 +1,6 @@
 **/node_modules
 client/dist
-e2e
 docs
 .git
 .env
 **/*.log
-**/test-results
-**/playwright-report
-server/test

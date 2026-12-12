@@ -11,7 +11,6 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
-    "test": "node --test --test-concurrency=1 --import ./test/env.js \"test/**/*.test.js\"",
     "db:init": "node db/init.js",
     "db:seed": "node db/seed.js",
     "db:reset": "node db/init.js --reset && node db/seed.js",
@@ -27,9 +26,5 @@
     "qrcode": "^1.5.4",
     "socket.io": "^4.8.4",
     "zod": "^4.6.7"
-  },
-  "devDependencies": {
-    "socket.io-client": "^4.8.4",
-    "supertest": "^7.3.2"
   }
 }

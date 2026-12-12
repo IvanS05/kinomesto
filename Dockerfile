@@ -8,7 +8,7 @@ RUN npm ci
 COPY client/ ./
 RUN npm run build
 
-# 2. Сервер: только зависимости для работы (без тестовых) и собранный клиент.
+# 2. Сервер: зависимости для работы и собранный клиент.
 FROM node:22-slim
 ENV NODE_ENV=production \
     TZ=Europe/Minsk

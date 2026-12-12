@@ -26,7 +26,7 @@ import { Server } from 'socket.io';
 import { config } from './config.js';
 import { COOKIE_NAME, userFromToken } from './auth.js';
 
-let io = null; // сервер Socket.IO; null, пока не запущен (например, в части автотестов)
+let io = null; // сервер Socket.IO; null, пока не запущен
 
 const roomOf = (sessionId) => `session:${sessionId}`;
 const userRoom = (userId) => `user:${userId}`;
