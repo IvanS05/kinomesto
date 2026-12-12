@@ -120,12 +120,23 @@ export default function SessionPage() {
     setConfirming(false);
   }
 
+  // «Сеанс не найден» — только если сервер ответил 404. Другая ошибка (нет связи, сервер
+  // перезапускается) — временная: страница предлагает повторить и сама загрузит схему,
+  // когда восстановится соединение Socket.IO.
   if (error && !data) {
+    const notFound = error.status === 404;
     return (
       <div className="container page">
-        <h1 className="page-title">Сеанс не найден</h1>
-        <p className="page-lead" style={{ marginBottom: 24 }}>Возможно, сеанс удалён или ссылка содержит ошибку.</p>
-        <Link to="/" className="btn">На афишу</Link>
+        <h1 className="page-title">{notFound ? 'Сеанс не найден' : 'Не удалось загрузить сеанс'}</h1>
+        <p className="page-lead" style={{ marginBottom: 24 }}>
+          {notFound
+            ? 'Возможно, сеанс удалён или ссылка содержит ошибку.'
+            : `${error.message}. Попробуйте ещё раз через несколько секунд.`}
+        </p>
+        <div className="form-actions" style={{ justifyContent: 'flex-start' }}>
+          {!notFound && <button type="button" className="btn" onClick={reload}>Повторить</button>}
+          <Link to="/" className={notFound ? 'btn' : 'btn btn--ghost'}>На афишу</Link>
+        </div>
       </div>
     );
   }

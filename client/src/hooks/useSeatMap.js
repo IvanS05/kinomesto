@@ -17,7 +17,9 @@ import { socket } from '../socket.js';
 
 export function useSeatMap(sessionId, user) {
   const [data, setData] = useState(null); // { session, hall, seats, serverTime }
-  const [error, setError] = useState('');
+  // Ошибка загрузки: { status, message }. status 404 — сеанса нет; другие коды и 0 (нет связи) —
+  // временный сбой, например сервер перезапускается.
+  const [error, setError] = useState(null);
   const [connected, setConnected] = useState(socket.connected);
   // Разница между часами сервера и компьютера: таймер блокировки считается по времени сервера.
   const [clockOffset, setClockOffset] = useState(0);
@@ -35,7 +37,7 @@ export function useSeatMap(sessionId, user) {
 
   const reload = useCallback(async () => {
     if (!validId) {
-      setError('Сеанс не найден');
+      setError({ status: 404, message: 'Сеанс не найден' });
       return;
     }
     const missed = []; // изменения мест, сделанные во время этой загрузки
@@ -44,9 +46,9 @@ export function useSeatMap(sessionId, user) {
       const fresh = await api.get(`/api/sessions/${sessionId}/seats`);
       setClockOffset(new Date(fresh.serverTime).getTime() - Date.now());
       setData(missed.reduce((result, [seatId, patch]) => patchSeat(result, seatId, patch), fresh));
-      setError('');
+      setError(null);
     } catch (err) {
-      setError(err.message);
+      setError({ status: err.status, message: err.message });
     } finally {
       loadsInProgress.current.delete(missed);
     }
