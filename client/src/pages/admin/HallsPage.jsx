@@ -106,6 +106,8 @@ export default function HallsPage() {
 function HallForm({ hall, onClose, onSaved }) {
   const form = useForm({ name: hall.name ?? '', rowsCount: hall.rowsCount ?? 8, seatsPerRow: hall.seatsPerRow ?? 12 });
   const { errors } = form;
+  // По залу с сеансами размер изменить нельзя (сервер ответит 409) — только название.
+  const locked = Boolean(hall.hasSessions);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -123,18 +125,21 @@ function HallForm({ hall, onClose, onSaved }) {
     <Modal title={hall.id ? 'Изменение зала' : 'Новый зал'} onClose={onClose}>
       <form onSubmit={handleSubmit} noValidate>
         {errors._form && <p className="form-error">{errors._form}</p>}
+        {locked && (
+          <p className="form-note">По залу созданы сеансы, поэтому размер зала изменить нельзя — только название.</p>
+        )}
         <Field label="Название" error={errors.name}>
           <input {...form.field('name')} required maxLength={50} autoFocus />
         </Field>
         <div className="form-row">
           <Field label="Рядов" error={errors.rowsCount} hint="От 1 до 30">
-            <input type="number" min={1} max={30} {...form.field('rowsCount', { number: true })} />
+            <input type="number" min={1} max={30} disabled={locked} {...form.field('rowsCount', { number: true })} />
           </Field>
           <Field label="Мест в ряду" error={errors.seatsPerRow} hint="От 1 до 40">
-            <input type="number" min={1} max={40} {...form.field('seatsPerRow', { number: true })} />
+            <input type="number" min={1} max={40} disabled={locked} {...form.field('seatsPerRow', { number: true })} />
           </Field>
         </div>
-        {hall.id && (
+        {hall.id && !locked && (
           <p className="muted" style={{ fontSize: 13, marginBottom: 16 }}>
             При изменении размера схема мест создаётся заново.
           </p>

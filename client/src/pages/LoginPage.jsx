@@ -1,6 +1,6 @@
 // Страница входа. После входа возвращает пользователя туда, откуда он пришёл (?next=...).
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from '../context/AuthContext.jsx';
 import { Field } from '../components/Ui.jsx';
 
@@ -12,13 +12,16 @@ export function nextPage(searchParams, user) {
 }
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { user, login } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [form, setForm] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState('');
   const [pending, setPending] = useState(false);
+
+  // Пользователь уже вошёл — форма входа не нужна.
+  if (user && !pending) return <Navigate to={nextPage(searchParams, user)} replace />;
 
   const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 

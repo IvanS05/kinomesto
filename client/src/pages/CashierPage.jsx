@@ -23,7 +23,15 @@ export default function CashierPage() {
       </div>
 
       <div className="toolbar">
-        <input type="date" aria-label="Дата" value={date} min={isoDate(new Date())} onChange={(e) => setDate(e.target.value)} />
+        {/* Касса всегда показывает сеансы одного дня: если поле даты очистили — сегодняшнего */}
+        <input
+          type="date"
+          aria-label="Дата"
+          value={date}
+          min={isoDate(new Date())}
+          required
+          onChange={(e) => setDate(e.target.value || isoDate(new Date()))}
+        />
         <input
           className="toolbar__search"
           type="search"

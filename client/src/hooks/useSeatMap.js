@@ -30,7 +30,14 @@ export function useSeatMap(sessionId, user) {
   // Списки изменений мест для загрузок схемы, которые сейчас выполняются.
   const loadsInProgress = useRef(new Set());
 
+  // Номер сеанса из адреса страницы: /sessions/abc — не номер, запрашивать нечего.
+  const validId = Number.isInteger(sessionId) && sessionId > 0;
+
   const reload = useCallback(async () => {
+    if (!validId) {
+      setError('Сеанс не найден');
+      return;
+    }
     const missed = []; // изменения мест, сделанные во время этой загрузки
     loadsInProgress.current.add(missed);
     try {
@@ -43,7 +50,7 @@ export function useSeatMap(sessionId, user) {
     } finally {
       loadsInProgress.current.delete(missed);
     }
-  }, [sessionId]);
+  }, [sessionId, validId]);
 
   // Изменить одно место: updateSeat(id, { status: 'sold' }).
   const updateSeat = useCallback((seatId, patch) => {
@@ -58,6 +65,7 @@ export function useSeatMap(sessionId, user) {
 
   // Подписка на события сеанса.
   useEffect(() => {
+    if (!validId) return undefined;
     const forThisSession = (handler) => (event) => {
       if (event.sessionId === sessionId) handler(event);
     };
@@ -101,7 +109,7 @@ export function useSeatMap(sessionId, user) {
       socket.off('connect', onConnect);
       socket.off('disconnect', onDisconnect);
     };
-  }, [sessionId, reload, updateSeat]);
+  }, [sessionId, validId, reload, updateSeat]);
 
   return { data, error, connected, clockOffset, reload, updateSeat };
 }

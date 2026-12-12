@@ -5,7 +5,7 @@ import { query, UNIQUE_VIOLATION } from '../db.js';
 import { rules } from '../config.js';
 import { HttpError } from '../errors.js';
 import { validate, registerSchema, loginSchema } from '../validation.js';
-import { publicUser, setAuthCookie, clearAuthCookie, requireAuth } from '../auth.js';
+import { publicUser, setAuthCookie, clearAuthCookie, requireAuth, optionalAuth } from '../auth.js';
 
 const router = Router();
 
@@ -72,9 +72,10 @@ router.post('/logout', requireAuth, (req, res) => {
   res.status(204).end();
 });
 
-// GET /api/auth/me — данные текущего пользователя.
+// GET /api/auth/me — данные текущего пользователя или { user: null }, если вход не выполнен.
 // Клиентская часть вызывает его при загрузке, чтобы узнать, выполнен ли вход.
-router.get('/me', requireAuth, (req, res) => {
+// Гость — нормальное состояние, а не ошибка, поэтому ответ 200, а не 401.
+router.get('/me', optionalAuth, (req, res) => {
   res.json({ user: req.user });
 });
 

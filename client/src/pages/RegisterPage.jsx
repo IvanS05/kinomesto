@@ -1,13 +1,13 @@
 // Страница регистрации клиента.
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { Field } from '../components/Ui.jsx';
 import { nextPage } from './LoginPage.jsx';
 
 export default function RegisterPage() {
-  const { register } = useAuth();
+  const { user, register } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -15,6 +15,9 @@ export default function RegisterPage() {
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState('');
   const [pending, setPending] = useState(false);
+
+  // Пользователь уже вошёл — регистрация не нужна.
+  if (user && !pending) return <Navigate to={nextPage(searchParams, user)} replace />;
 
   const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
