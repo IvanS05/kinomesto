@@ -9,8 +9,10 @@
 ```
 kinomesto/
 ├── docker-compose.yml   — контейнер PostgreSQL
-├── server/              — серверная часть (REST API, Socket.IO)
-└── client/              — клиентская часть (React)
+├── server/              — серверная часть (REST API, Socket.IO) и её тесты
+├── client/              — клиентская часть (React)
+├── e2e/                 — сквозные тесты в браузере (Playwright)
+└── docs/                — перечень тест-кейсов
 ```
 
 ## Запуск базы данных
@@ -67,13 +69,29 @@ MAIL_FROM="КиноМесто <адрес@gmail.com>"
 
 ## Автотесты
 
+Тесты серверной части (REST API, база данных, Socket.IO, письма) — Node.js test runner и Supertest:
+
 ```bash
 cd server
 npm test
 ```
 
-Тесты используют отдельную базу данных `kinomesto_test` (создаётся автоматически),
-поэтому рабочие данные не изменяются.
+Сквозные тесты в браузере (Playwright) — сценарии пользователей от афиши до билета:
+
+```bash
+cd e2e
+npm install
+npm test             # отчёт: npm run report
+```
+
+Сквозные тесты сами запускают сервер (порт 3101) и клиент (порт 5174), поэтому серверы
+разработки на портах 3000 и 5173 им не мешают. Используется браузер Google Chrome,
+установленный в системе; без него выполните `npx playwright install chromium`
+и удалите строку `channel: 'chrome'` в `e2e/playwright.config.js`.
+
+Тесты используют отдельные базы данных `kinomesto_test` и `kinomesto_e2e`
+(создаются автоматически), поэтому рабочие данные не изменяются.
+Перечень проверок — в файле [docs/test-cases.md](docs/test-cases.md).
 
 ## Тестовые учётные записи
 
