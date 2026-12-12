@@ -64,12 +64,29 @@ router.post('/', requireAuth, requireRole('admin'), validate(movieSchema), async
 // PUT /api/movies/:id — изменение фильма.
 router.put('/:id', requireAuth, requireRole('admin'), validate(movieSchema), async (req, res) => {
   const m = req.body;
+  const id = parseId(req.params.id);
+
+  // Время окончания сеанса (ends_at) рассчитано по длительности фильма. Если у фильма есть
+  // сеансы, новая длительность нарушила бы расписание (сеансы могли бы пересечься),
+  // поэтому её изменение запрещено — остальные поля менять можно.
+  const { rows: current } = await query(
+    `SELECT duration_min, EXISTS (SELECT 1 FROM sessions WHERE movie_id = $1) AS "hasSessions"
+     FROM movies WHERE id = $1`,
+    [id],
+  );
+  if (!current[0]) throw new HttpError(404, 'Фильм не найден');
+  if (current[0].hasSessions && current[0].duration_min !== m.durationMin) {
+    throw new HttpError(409, 'У фильма есть сеансы — длительность изменить нельзя', {
+      durationMin: 'По фильму созданы сеансы, длительность изменить нельзя',
+    });
+  }
+
   const { rows } = await saveOrConflict(() => query(
     `UPDATE movies
      SET title = $2, genre = $3, duration_min = $4, age_rating = $5, description = $6, poster_url = $7
      WHERE id = $1
      RETURNING ${MOVIE_FIELDS}`,
-    [parseId(req.params.id), m.title, m.genre, m.durationMin, m.ageRating, m.description, m.posterUrl],
+    [id, m.title, m.genre, m.durationMin, m.ageRating, m.description, m.posterUrl],
   ));
   if (!rows[0]) throw new HttpError(404, 'Фильм не найден');
   res.json({ movie: rows[0] });

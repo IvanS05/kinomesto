@@ -39,7 +39,9 @@ export default function SessionPage() {
 
   const session = data?.session;
   const mySeats = useMemo(
-    () => (data ? data.seats.filter((s) => s.mine).map((s) => ({ ...s, price: session.price })) : []),
+    // Цена — та, что зафиксирована в брони при выборе места (её же спишет сервер при оплате),
+    // даже если администратор потом изменил цену сеанса.
+    () => (data ? data.seats.filter((s) => s.mine).map((s) => ({ ...s, price: s.price ?? session.price })) : []),
     [data, session],
   );
 
@@ -71,7 +73,9 @@ export default function SessionPage() {
         updateSeat(seat.id, { status: 'free' });
       } else {
         const { booking } = await api.post('/api/bookings', { sessionId, seatId: seat.id });
-        updateSeat(seat.id, { status: 'locked', mine: true, bookingId: booking.id, lockedUntil: booking.lockedUntil });
+        updateSeat(seat.id, {
+          status: 'locked', mine: true, bookingId: booking.id, lockedUntil: booking.lockedUntil, price: booking.price,
+        });
       }
     } catch (err) {
       toast.error(err.message);
@@ -115,8 +119,14 @@ export default function SessionPage() {
 
   async function handleCancelAll() {
     setConfirming(true);
-    await Promise.allSettled(mySeats.map((s) => api.post(`/api/bookings/${s.bookingId}/cancel`)));
-    mySeats.forEach((s) => updateSeat(s.id, { status: 'free' }));
+    const results = await Promise.allSettled(mySeats.map((s) => api.post(`/api/bookings/${s.bookingId}/cancel`)));
+    mySeats.forEach((s, i) => {
+      if (results[i].status === 'fulfilled') updateSeat(s.id, { status: 'free' });
+    });
+    if (results.some((r) => r.status === 'rejected')) {
+      toast.error('Не все места удалось освободить. Схема зала обновлена');
+      reload();
+    }
     setConfirming(false);
   }
 

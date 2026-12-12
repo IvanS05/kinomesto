@@ -54,7 +54,7 @@ export async function getSeatMap(sessionId, user) {
 
   const { rows } = await query(
     `SELECT st.id, st.row_number AS "row", st.seat_number AS "seat", st.is_active,
-            b.id AS booking_id, b.status, b.user_id, b.locked_until
+            b.id AS booking_id, b.status, b.user_id, b.locked_until, b.price
      FROM sessions se
      JOIN seats st ON st.hall_id = se.hall_id
      LEFT JOIN bookings b ON b.seat_id = st.id AND b.session_id = se.id AND b.status <> 'cancelled'
@@ -77,6 +77,7 @@ export async function getSeatMap(sessionId, user) {
       if (user && r.user_id === user.id) {
         seat.mine = true;
         seat.bookingId = r.booking_id;
+        seat.price = r.price; // цена, зафиксированная при выборе места
       }
     }
     return seat;

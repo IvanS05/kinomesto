@@ -9,7 +9,7 @@ import { getSeatMap } from '../services/bookings.js';
 const router = Router();
 const adminOnly = [requireAuth, requireRole('admin')];
 
-// GET /api/sessions?q=&genre=&date=&sort=&order= — поиск сеансов, которые ещё не начались.
+// GET /api/sessions?q=&genre=&hallId=&date=&sort=&order= — поиск сеансов, которые ещё не начались.
 //   q     — часть названия фильма (без учёта регистра);
 //   genre — жанр; date — дата ГГГГ-ММ-ДД;
 //   sort  — starts_at (по умолчанию) или price; order — asc (по умолчанию) или desc.

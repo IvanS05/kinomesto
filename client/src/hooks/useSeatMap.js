@@ -130,5 +130,6 @@ function withoutOwnership(seat) {
   delete rest.mine;
   delete rest.bookingId;
   delete rest.lockedUntil;
+  delete rest.price;
   return rest;
 }

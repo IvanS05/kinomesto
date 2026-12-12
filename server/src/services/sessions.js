@@ -28,7 +28,8 @@ const SESSION_FIELDS = `
   ) AS movie,
   json_build_object('id', h.id, 'name', h.name) AS hall,
   (SELECT count(*)::int FROM seats st WHERE st.hall_id = s.hall_id AND st.is_active)
-    - (SELECT count(*)::int FROM bookings b WHERE b.session_id = s.id AND b.status <> 'cancelled')
+    - (SELECT count(*)::int FROM bookings b WHERE b.session_id = s.id AND b.status <> 'cancelled'
+         AND NOT (b.status = 'locked' AND b.locked_until <= now())) -- просроченная блокировка — место свободно
     AS "freeSeats",
   (SELECT count(*)::int FROM bookings b WHERE b.session_id = s.id AND b.status <> 'cancelled')
     AS "bookedSeats"`;
