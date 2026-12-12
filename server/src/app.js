@@ -1,4 +1,6 @@
 // Создание приложения Express: промежуточные обработчики, маршруты и обработка ошибок.
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import { HttpError, errorHandler } from './errors.js';
@@ -8,6 +10,10 @@ import hallRoutes from './routes/halls.js';
 import sessionRoutes from './routes/sessions.js';
 import userRoutes from './routes/users.js';
 import bookingRoutes from './routes/bookings.js';
+
+// Собранная клиентская часть (npm run build в папке client). В Docker сервер отдаёт её сам,
+// и всё приложение работает на одном порту. При разработке клиент запускает Vite (порт 5173).
+const clientDist = fileURLToPath(new URL('../../client/dist', import.meta.url));
 
 export function createApp() {
   const app = express();
@@ -30,6 +36,13 @@ export function createApp() {
   app.use('/api', () => {
     throw new HttpError(404, 'Маршрут не найден');
   });
+
+  if (existsSync(clientDist)) {
+    app.use(express.static(clientDist));
+    // Остальные адреса (/sessions/5, /admin/movies…) — страницы React-приложения:
+    // отдаём index.html, а нужную страницу выбирает маршрутизатор в браузере.
+    app.get('/{*path}', (req, res) => res.sendFile('index.html', { root: clientDist }));
+  }
 
   app.use(errorHandler); // должен быть подключён последним
   return app;

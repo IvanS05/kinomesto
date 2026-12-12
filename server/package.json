@@ -14,7 +14,8 @@
     "test": "node --test --test-concurrency=1 --import ./test/env.js \"test/**/*.test.js\"",
     "db:init": "node db/init.js",
     "db:seed": "node db/seed.js",
-    "db:reset": "node db/init.js --reset && node db/seed.js"
+    "db:reset": "node db/init.js --reset && node db/seed.js",
+    "db:prepare": "node db/prepare.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

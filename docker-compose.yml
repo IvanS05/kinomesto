@@ -19,5 +19,27 @@ services:
       timeout: 3s
       retries: 10
 
+  # Приложение: сервер Express + Socket.IO и собранная клиентская часть (Dockerfile).
+  # Открывается по адресу http://localhost:8080 (порт меняется переменной APP_PORT).
+  app:
+    build: .
+    container_name: kinomesto-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-kinomesto}:${POSTGRES_PASSWORD:-kinomesto}@db:5432/${POSTGRES_DB:-kinomesto}
+      PORT: 3000
+      JWT_SECRET: ${JWT_SECRET:-change-me-to-a-long-random-string}
+      CLIENT_URL: http://localhost:${APP_PORT:-8080}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-КиноМесто <no-reply@kinomesto.local>}
+    ports:
+      - "${APP_PORT:-8080}:3000"
+
 volumes:
   cinema_pgdata:
