@@ -5,8 +5,12 @@
 //      seat:locked    — место заблокировано (у остальных оно становится заштрихованным);
 //      seat:released  — место снова свободно;
 //      seat:confirmed — место продано.
-// 3. При восстановлении соединения загружает схему заново: пока связи не было,
-//    события могли быть пропущены.
+// 3. После входа в комнату (сервер подтверждает вход) загружает схему заново.
+//    Так не теряются события, которые произошли между первой загрузкой и подпиской,
+//    а при восстановлении соединения — пока связи не было.
+// 4. Изменения мест, которые пришли, пока идёт загрузка схемы, запоминаются и применяются
+//    поверх загруженной схемы. Иначе ответ сервера, подготовленный до изменения,
+//    затёр бы уже показанное изменение (место снова выглядело бы свободным).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
 import { socket } from '../socket.js';
@@ -23,26 +27,28 @@ export function useSeatMap(sessionId, user) {
   userRef.current = user;
   const dataRef = useRef(data);
   dataRef.current = data;
+  // Списки изменений мест для загрузок схемы, которые сейчас выполняются.
+  const loadsInProgress = useRef(new Set());
 
   const reload = useCallback(async () => {
+    const missed = []; // изменения мест, сделанные во время этой загрузки
+    loadsInProgress.current.add(missed);
     try {
       const fresh = await api.get(`/api/sessions/${sessionId}/seats`);
       setClockOffset(new Date(fresh.serverTime).getTime() - Date.now());
-      setData(fresh);
+      setData(missed.reduce((result, [seatId, patch]) => patchSeat(result, seatId, patch), fresh));
       setError('');
     } catch (err) {
       setError(err.message);
+    } finally {
+      loadsInProgress.current.delete(missed);
     }
   }, [sessionId]);
 
   // Изменить одно место: updateSeat(id, { status: 'sold' }).
   const updateSeat = useCallback((seatId, patch) => {
-    setData((current) =>
-      current && {
-        ...current,
-        seats: current.seats.map((s) => (s.id === seatId ? { ...withoutOwnership(s), ...patch } : s)),
-      },
-    );
+    loadsInProgress.current.forEach((missed) => missed.push([seatId, patch]));
+    setData((current) => current && patchSeat(current, seatId, patch));
   }, []);
 
   // Загрузка схемы при открытии страницы и при входе или выходе пользователя.
@@ -72,13 +78,11 @@ export function useSeatMap(sessionId, user) {
     const onReleased = forThisSession(({ seatId }) => updateSeat(seatId, { status: 'free' }));
     const onConfirmed = forThisSession(({ seatId }) => updateSeat(seatId, { status: 'sold' }));
 
-    const join = () => socket.emit('session:join', sessionId);
-    let firstConnect = true;
+    // Сначала подписка, затем загрузка: схема загружается после подтверждения входа в комнату.
+    const join = () => socket.emit('session:join', sessionId, () => reload());
     const onConnect = () => {
       setConnected(true);
       join();
-      if (!firstConnect) reload(); // соединение восстановлено — обновить схему
-      firstConnect = false;
     };
     const onDisconnect = () => setConnected(false);
 
@@ -87,10 +91,7 @@ export function useSeatMap(sessionId, user) {
     socket.on('seat:confirmed', onConfirmed);
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
-    if (socket.connected) {
-      join();
-      firstConnect = false;
-    }
+    if (socket.connected) join();
 
     return () => {
       socket.emit('session:leave', sessionId);
@@ -103,6 +104,14 @@ export function useSeatMap(sessionId, user) {
   }, [sessionId, reload, updateSeat]);
 
   return { data, error, connected, clockOffset, reload, updateSeat };
+}
+
+// Схема зала, в которой у одного места изменены поля.
+function patchSeat(data, seatId, patch) {
+  return {
+    ...data,
+    seats: data.seats.map((s) => (s.id === seatId ? { ...withoutOwnership(s), ...patch } : s)),
+  };
 }
 
 // Убрать признаки «моё место» при смене статуса места.
